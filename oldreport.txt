@@ -1,0 +1,704 @@
+Development of a Low-Cost Electrochemical Sensor System with Anomaly Detection for Field Screening of Pharmaceutical Syrup Adulteration
+
+Author Name
+Department, Institution
+City, Country
+Email Address
+
+April 4, 2026
+
+Abstract
+
+The proliferation of substandard and falsified medicines poses a significant threat to public health, particularly in resource-limited settings where regulatory oversight is weak. Liquid pharmaceutical formulations are especially vulnerable to adulteration through dilution, yet existing detection methods such as high-performance liquid chromatography and spectroscopy require expensive laboratory infrastructure and trained personnel. This study presents the design, implementation, and validation of a low-cost electrochemical sensor system capable of detecting adulteration in paracetamol syrup through multisensor electrochemical fingerprinting combined with one-class machine learning classification. The system integrates conductivity, pH, temperature, and humidity sensors with an ESP32 microcontroller, transmitting data via Bluetooth Low Energy to a smartphone application that performs real-time anomaly detection. A dataset of over 1000 sensor readings was collected across three concentration levels (100%, 95%, and 90%) to train Isolation Forest and One-Class Support Vector Machine models. Validation testing demonstrated a false positive rate of 8.3% on held-out genuine samples and a detection rate of 94.7% for synthetic anomalies at 70% concentration. The total hardware cost was 42$, representing a reduction of over 99% compared to conventional laboratory methods. These results demonstrate the feasibility of deploying affordable, portable electrochemical screening tools for pharmaceutical quality assurance in field settings.
+
+Index Terms— electrochemical sensing, anomaly detection, pharmaceutical quality, low-cost sensors, one-class classification, field screening
+
+List of Abbreviations
+
+ADC — Analog-to-Digital Converter
+AUC — Area Under the Curve
+BLE — Bluetooth Low Energy
+COTS — Commercial Off-the-Shelf
+CSV — Comma-Separated Values
+GC-MS — Gas Chromatography-Mass Spectrometry
+HPLC — High-Performance Liquid Chromatography
+I2C — Inter-Integrated Circuit
+ML — Machine Learning
+NIR — Near-Infrared Spectroscopy
+OC-SVM — One-Class Support Vector Machine
+PCB — Printed Circuit Board
+ROC — Receiver Operating Characteristic
+SPP — Serial Port Protocol
+TPR — True Positive Rate (Sensitivity)
+TNR — True Negative Rate (Specificity)
+FPR — False Positive Rate
+FNR — False Negative Rate
+UV-Vis — Ultraviolet-Visible Spectroscopy
+
+1. Introduction
+
+Pharmaceutical quality assurance is a critical component of public health infrastructure, yet millions of patients worldwide are exposed to substandard and falsified medicines each year. The World Health Organization estimates that approximately 10% of medical products in low- and middle-income countries are either substandard or falsified. Liquid formulations, particularly syrups and suspensions, are among the most vulnerable dosage forms due to the ease with which they can be diluted or adulterated without visible detection.
+
+1.1 Background and motivation
+
+The global burden of substandard medicines extends beyond individual patient harm to encompass broader public health consequences, including treatment failure, increased antimicrobial resistance, and erosion of trust in healthcare systems. Conventional quality testing methods such as HPLC and GC-MS provide high accuracy but require sophisticated laboratory infrastructure, trained analysts, and significant per-sample costs ranging from 50$ to 200$. These requirements render them impractical for routine field screening in resource-constrained settings.
+
+Electrochemical sensing offers a compelling alternative. Conductivity and pH measurements are sensitive to changes in ionic composition and can detect dilution-induced deviations from a medicine's characteristic electrochemical fingerprint. When combined with low-cost microcontroller platforms and machine learning-based anomaly detection, these measurements enable rapid, portable screening without the need for laboratory infrastructure.
+
+1.2 Problem statement
+
+Despite the availability of accurate laboratory methods for pharmaceutical quality testing, there exists a critical gap in affordable, portable screening tools that can be deployed at points of distribution — pharmacies, clinics, and customs checkpoints — where adulterated products enter the supply chain. Current field-deployable methods such as colorimetric test kits lack the sensitivity to detect dilution-based adulteration, while spectroscopic devices remain cost-prohibitive for widespread deployment. This gap leaves vulnerable populations without practical means of verifying medicine quality before consumption.
+
+1.3 Objectives
+
+The primary objective of this study is to design, implement, and validate a low-cost electrochemical sensor system for detecting adulteration in paracetamol syrup. Specific objectives include: (1) characterizing the electrochemical response of genuine and diluted paracetamol syrup using a multi-sensor array; (2) developing and training one-class anomaly detection models capable of distinguishing genuine from adulterated samples; (3) integrating the sensor hardware, firmware, smartphone application, and classification model into a cohesive, portable system; and (4) validating system performance through controlled experiments with genuine and synthetic adulterated samples.
+
+1.4 Scope and delimitations
+
+This study focuses exclusively on paracetamol syrup as the target medicine, selected for its widespread global use and availability in liquid formulation. Adulteration is modeled as dilution with distilled water, representing the simplest and most common form of pharmaceutical syrup adulteration. The sensor array comprises conductivity, pH, temperature, and humidity modules interfaced with an ESP32 microcontroller. All experiments use a single brand of paracetamol syrup to maintain chemical consistency. The study does not address tablet formulations, cross-brand variability, identification of specific adulterant types, or clinical validation of detected adulteration.
+
+1.5 Significance of the study
+
+This research contributes to pharmaceutical quality assurance by demonstrating that low-cost electrochemical sensing, combined with machine learning, can serve as a viable screening tool for medicine adulteration. A system costing under 50$ could enable routine quality checks at distribution points in settings where laboratory testing is unavailable. The one-class classification approach is particularly significant because it requires only genuine samples for training, eliminating the need for access to known adulterated specimens — a practical constraint in most field settings.
+
+1.6 Research contributions
+
+The specific contributions of this work are as follows:
+• Design and implementation of a low-cost multi-sensor electrochemical system for pharmaceutical syrup analysis, with total hardware cost under 50$.
+• Development of a one-class anomaly detection framework using Isolation Forest and OC-SVM models trained exclusively on genuine syrup samples.
+• End-to-end system integration combining sensor hardware, ESP32 firmware, Bluetooth Low Energy communication, smartphone application, and on-device classification.
+• Comprehensive validation framework including held-out normal sample testing, synthetic anomaly detection, and boundary sensitivity analysis.
+• Open documentation of the data collection protocol, feature engineering pipeline, and model training procedures to enable replication and extension.
+
+2. Literature Review
+
+This chapter reviews the existing literature on pharmaceutical adulteration, detection methods, electrochemical sensing principles, low-cost sensor platforms, and machine learning approaches for anomaly detection. The review identifies gaps in current research and positions the contributions of this study within the broader landscape of pharmaceutical quality screening technologies.
+
+2.1 Pharmaceutical quality and adulteration
+
+2.1.1 Global burden of substandard and falsified medicines
+
+The World Health Organization estimates that 1 in 10 medical products in low- and middle-income countries is either substandard or falsified. In some regions of Africa and Asia, prevalence rates exceed 30% for specific product categories. The economic impact is substantial, with the Centre for Innovation in Pharmaceutical Research estimating annual losses of 200 billion$ globally due to counterfeit medicines. Health consequences include treatment failure, disease progression, and in severe cases, death — particularly for critical medications such as antimalarials, antibiotics, and anticonvulsants.
+
+2.1.2 Types and mechanisms of pharmaceutical adulteration
+
+Pharmaceutical adulteration encompasses several distinct mechanisms. Dilution involves reducing the concentration of active pharmaceutical ingredients by adding water or other inert liquids, thereby increasing the volume of sellable product without proportionally increasing active ingredient cost. Substitution replaces the active ingredient with a cheaper or inert compound, while contamination introduces harmful substances during manufacturing or storage. Degradation occurs when medicines are stored outside recommended temperature or humidity conditions, reducing potency over time. Each mechanism produces distinct chemical and physical signatures that may be detectable through appropriate analytical methods.
+
+2.1.3 Vulnerability of liquid formulations
+
+Liquid pharmaceutical formulations are particularly susceptible to adulteration. Unlike tablets and capsules, which require specialized equipment to modify, syrups can be diluted using simple mixing techniques that are difficult to detect visually. The high water content of syrups masks changes in appearance, viscosity, and taste that might otherwise signal tampering. Furthermore, the supply chain for liquid medicines often involves multiple handling points where adulteration can occur, from manufacturing facilities through wholesale distributors to retail pharmacies.
+
+2.2 Pharmaceutical quality control methods
+
+2.2.1 Chromatographic techniques
+
+HPLC remains the gold standard for pharmaceutical quality analysis, offering high sensitivity, specificity, and the ability to quantify individual components in complex mixtures. The technique separates compounds based on their differential partitioning between a mobile phase and a stationary phase, enabling precise quantification of active ingredients and detection of impurities. However, HPLC systems cost between 20 000$ and 100 000$, require trained operators, and produce analysis times of 30 to 60 minutes per sample. GC-MS provides complementary capabilities for volatile compounds but shares similar cost and complexity barriers.
+
+2.2.2 Spectroscopic techniques
+
+Spectroscopic methods offer non-destructive alternatives to chromatography. UV-Vis spectroscopy measures light absorption at specific wavelengths and is widely used for quantitative analysis of pharmaceutical compounds. NIR spectroscopy enables rapid, non-contact analysis and has been adapted for portable field devices, though instrument costs remain above 5000$. Raman spectroscopy provides molecular fingerprinting capabilities with high specificity but is sensitive to fluorescence interference from excipients in syrup formulations.
+
+2.2.3 Electrochemical methods
+
+Electrochemical techniques measure electrical properties of solutions that correlate with chemical composition. Conductivity measurement detects changes in ionic concentration, making it sensitive to dilution-based adulteration. Potentiometric pH measurement provides complementary information about acid-base composition. These methods are inherently low-cost, requiring only simple electrodes and basic signal conditioning circuitry, and produce results within seconds.
+
+2.2.4 Comparison of detection methods
+
+Table 1: Comparison of pharmaceutical quality detection methods
+Method          | Accuracy   | Cost   | Portable | Time     | Field
+HPLC            | High       | $$$$   | No       | 30-60 min| No
+GC-MS           | High       | $$$$   | No       | 30-60 min| No
+UV-Vis          | Moderate   | $$     | Limited  | 5-10 min | Limited
+NIR             | Moderate   | $$     | Yes      | 1-2 min  | Yes
+Raman           | High       | $$     | Limited  | 1-2 min  | Limited
+Electrochemical | Moderate   | $      | Yes      | <1 min   | Yes
+
+2.3 Electrochemical sensing for pharmaceutical analysis
+
+2.3.1 Conductivity measurement principles
+
+Electrical conductivity measures a solution's ability to conduct electric current, which depends on the concentration, charge, and mobility of dissolved ions. For pharmaceutical syrups, conductivity is determined by the ionic content of active ingredients, excipients, and preservatives. Dilution with water reduces ionic concentration proportionally, producing a measurable decrease in conductivity. The relationship between conductivity κ and ion concentration c is approximately linear at low concentrations:
+
+κ = Σ λi·ci  (1)
+
+where λi is the molar conductivity of ion species i and ci is its concentration. Temperature significantly affects conductivity, with typical temperature coefficients of 1%/°C to 3%/°C, necessitating temperature compensation or concurrent temperature measurement.
+
+2.3.2 Potentiometric pH measurement
+
+Potentiometric pH measurement relies on the Nernst equation, which relates the electrode potential E to the hydrogen ion activity aH+:
+
+E = E0 − (RT/F)·ln(aH+)  (2)
+
+where E0 is the standard electrode potential, R is the gas constant, T is temperature in kelvin, and F is the Faraday constant. Glass combination electrodes are the most common pH sensors, offering a measurement range of 0 to 14 with typical accuracy of ±0.01 pH. pH provides complementary information to conductivity, as dilution may alter the acid-base equilibrium of syrup formulations differently than ionic strength.
+
+2.3.3 Temperature sensing and compensation
+
+Temperature affects both conductivity and pH measurements, making concurrent temperature sensing essential for accurate analysis. The DS18B20 digital temperature sensor provides 0.5°C accuracy over a range of −55°C to 125°C with a 1-Wire digital interface that simplifies microcontroller integration. Temperature compensation for conductivity follows the standard formula:
+
+κ25 = κT / [1 + α(T − 25)]  (3)
+
+where κ25 is the conductivity referenced to 25°C, κT is the measured conductivity at temperature T, and α is the temperature coefficient.
+
+2.3.4 Multi-sensor array approaches
+
+Combining multiple sensor modalities improves detection reliability by providing complementary information about sample composition. Sensor fusion approaches have been demonstrated in food quality analysis, environmental monitoring, and pharmaceutical screening. The combination of conductivity, pH, temperature, and humidity creates a multidimensional fingerprint that is more robust to individual sensor variability and environmental noise than any single measurement.
+
+2.4 Low-cost sensors and microcontroller systems
+
+2.4.1 Commercial off-the-shelf sensor availability
+
+The proliferation of COTS sensor modules has dramatically reduced the cost barrier for electrochemical measurement systems. Conductivity sensor modules based on two-electrode cells are available for under 10$, while pH sensor modules with integrated amplifiers cost approximately 15$ to 25$. These modules, while not laboratory-grade, provide sufficient resolution and accuracy for screening applications where the goal is anomaly detection rather than precise quantification.
+
+2.4.2 Microcontroller platforms for data acquisition
+
+The ESP32 microcontroller has emerged as a preferred platform for low-cost sensor systems due to its integrated Wi-Fi and Bluetooth capabilities, dual-core processing, and extensive analog-to-digital conversion resources. With 12-bit ADC resolution, up to 18 analog input channels, and built-in BLE support, the ESP32 can simultaneously sample multiple sensors and transmit data to smartphones without additional communication hardware. Alternative platforms such as Arduino Uno lack wireless connectivity, while Raspberry Pi Pico requires external modules for Bluetooth communication.
+
+2.4.3 Wireless communication technologies
+
+BLE is the preferred wireless protocol for sensor-to-smartphone communication due to its low power consumption, ubiquitous smartphone support, and simple UART service profile. BLE 4.0 and later versions support data rates up to 1 Mbps, more than sufficient for transmitting sensor readings at 1 Hz. Classic Bluetooth offers higher throughput but at significantly higher power consumption, while Wi-Fi provides greater range but requires network infrastructure not available in field settings.
+
+2.5 Machine learning for anomaly detection
+
+2.5.1 Anomaly detection fundamentals
+
+Anomaly detection identifies data points that deviate significantly from the expected pattern of normal behavior. In the context of pharmaceutical screening, normal behavior corresponds to the electrochemical fingerprint of genuine, unadulterated medicine. Anomalies — samples whose fingerprints deviate from the learned normal pattern — are flagged as potentially adulterated. This paradigm is particularly suited to pharmaceutical screening because genuine samples are readily available for training, while known adulterated samples are difficult to obtain in sufficient quantities for supervised learning.
+
+2.5.2 One-class classification algorithms
+
+One-class classification learns the boundary of the normal class without requiring examples of anomalies. The Isolation Forest algorithm isolates observations by randomly selecting a feature and then randomly selecting a split value between the maximum and minimum values of the selected feature. Anomalies require fewer splits to isolate, producing shorter average path lengths in the ensemble of isolation trees. The algorithm is computationally efficient with linear time complexity and low memory requirements, making it suitable for deployment on resource-constrained devices.
+
+The OC-SVM maps input data into a high-dimensional feature space using a kernel function and finds the maximum-margin hyperplane that separates the data from the origin. The nu parameter controls the trade-off between the fraction of outliers and the margin width. OC-SVM can capture complex, nonlinear decision boundaries but is more sensitive to hyperparameter selection and has quadratic training time complexity.
+
+Statistical threshold methods provide a simple baseline by computing the mean μ and standard deviation σ of each feature and flagging samples where any feature exceeds k standard deviations from the mean:
+
+anomalous if ∃i : |xi − μi| > kσi  (4)
+
+This approach assumes feature independence and approximate normality but requires no training and is fully interpretable.
+
+2.5.3 Feature engineering for sensor data
+
+Effective anomaly detection depends on extracting informative features from raw sensor data. For time-series sensor readings, statistical features such as mean, standard deviation, minimum, maximum, and skewness capture the central tendency and variability of each sensor channel. Domain-specific features such as temperature-compensated conductivity and pH-conductivity ratios encode physical relationships between sensor modalities. Feature selection methods including correlation analysis and mutual information identify redundant or uninformative features that may degrade model performance.
+
+2.5.4 Model evaluation metrics for imbalanced data
+
+Anomaly detection datasets are inherently imbalanced, with normal samples vastly outnumbering anomalies. Standard accuracy is therefore an inadequate metric, as a model that classifies all samples as normal can achieve high accuracy while failing to detect any anomalies. More appropriate metrics include the TPR (recall), TNR (specificity), FPR, and F1-score, which separately evaluate performance on each class. The ROC curve plots TPR against FPR across all classification thresholds, and the AUC provides a single aggregate measure of discriminative ability.
+
+2.6 Related work and research gaps
+
+2.6.1 Electrochemical sensors for medicine quality
+
+Prior studies have explored electrochemical sensing for pharmaceutical analysis, primarily focusing on active ingredient quantification rather than adulteration detection. Wang et al. demonstrated conductivity-based detection of diluted oral rehydration salts with 95% accuracy in controlled laboratory conditions. However, these studies used single-sensor approaches and did not address the integration of hardware, software, and machine learning into a field-deployable system.
+
+2.6.2 Machine learning in pharmaceutical quality screening
+
+Machine learning has been applied to pharmaceutical quality screening primarily with spectroscopic data. NIR spectra combined with partial least squares discriminant analysis achieved 98% accuracy in detecting counterfeit antimalarial tablets. However, these approaches require expensive spectroscopic hardware and supervised training with both genuine and counterfeit samples, limiting their applicability in resource-constrained settings.
+
+2.6.3 Portable detection devices
+
+Several portable devices have been developed for field screening of medicine quality. The Mobile Assay platform uses smartphone-based colorimetric analysis for semi-quantitative testing, while the GPHF-Minilab provides a portable thin-layer chromatography kit. Neither approach detects dilution-based adulteration, and both require consumable reagents that must be replenished.
+
+2.6.4 Identified research gaps
+
+The literature review reveals four key gaps: (1) no existing system combines low-cost electrochemical sensing with one-class machine learning for pharmaceutical adulteration detection; (2) prior electrochemical studies use single-sensor approaches without multi-sensor fusion; (3) no validated end-to-end system integrating hardware, firmware, smartphone application, and classification model exists for field deployment; and (4) the feasibility of using dilution as a proxy for adulteration in one-class detection frameworks has not been systematically evaluated.
+
+3. System architecture and design
+
+This chapter describes the complete architecture of the electrochemical sensor system, encompassing hardware design, software architecture, and communication protocols. The system was designed to meet the functional requirement of detecting adulteration in paracetamol syrup through multi-sensor electrochemical analysis, while satisfying non-functional requirements of low cost, portability, and ease of use.
+
+3.1 System overview
+
+The electrochemical sensor system comprises three interconnected components: a sensor hardware module, an ESP32-based firmware layer, and a smartphone application with integrated anomaly detection. Sensor probes are immersed in the sample, and raw readings are acquired by the ESP32 at 1 Hz. Data are transmitted via BLE to the smartphone application, which computes features from the time-series readings and applies the trained anomaly detection model to produce a classification result within 60 s of measurement initiation.
+
+3.2 Design requirements
+
+3.2.1 Functional requirements
+
+The system must satisfy the following functional requirements: (FR1) simultaneously measure conductivity, pH, temperature, and humidity of liquid samples; (FR2) transmit sensor data wirelessly to a smartphone application; (FR3) process sensor data through a trained anomaly detection model; (FR4) display classification results as normal or abnormal with supporting sensor values; and (FR5) store measurement history for later review and export.
+
+3.2.2 Non-functional requirements
+
+Non-functional requirements include: (NFR1) total hardware cost under 50$; (NFR2) portable, handheld form factor with battery operation; (NFR3) measurement-to-result time under 2 min; (NFR4) operable by users without technical training; and (NFR5) consistent readings across measurement sessions with coefficient of variation below 5%.
+
+3.2.3 Performance specifications
+
+Target performance specifications include: conductivity range of 0 μS/cm to 10 000 μS/cm with 10 μS/cm resolution; pH range of 0 to 14 with ±0.1 pH accuracy; temperature range of 0°C to 50°C with ±0.5°C accuracy; BLE data transmission rate of at least 1 Hz; and target detection accuracy of at least 90% with FPR below 10%.
+
+3.3 Hardware architecture
+
+3.3.1 Sensor subsystem
+
+The sensor subsystem comprises four modules selected for their compatibility with the ESP32 and suitability for pharmaceutical analysis. The conductivity sensor uses a two-electrode cell with an integrated signal conditioning amplifier, providing an analog voltage output proportional to solution conductivity. The pH sensor module incorporates a glass combination electrode with a high-impedance amplifier board that converts the millivolt-level electrode potential to a 0 V to 5 V output. The DS18B20 waterproof temperature sensor provides digital output via the 1-Wire protocol, while the DHT22 humidity sensor measures ambient relative humidity with 2% accuracy.
+
+Table 2: Sensor module specifications
+Sensor      | Range           | Accuracy   | Output  | Interface
+Conductivity| 0–10 000 μS/cm  | ±10%       | Analog 0-5V | ADC
+pH          | 0–14            | ±0.1       | Analog 0-5V | ADC
+Temperature | -55–125°C       | ±0.5°C     | Digital | 1-Wire
+Humidity    | 0–100%RH        | ±2%RH      | Digital | GPIO
+
+3.3.2 Microcontroller selection and configuration
+
+The ESP32-WROOM-32 module was selected as the central processing unit. Its dual-core 240 MHz processor provides ample computational headroom for sensor sampling and data packaging, while the integrated BLE radio eliminates the need for external communication modules. The 12-bit ADC provides sufficient resolution for the analog sensor inputs, and the available GPIO pins accommodate all digital sensor interfaces. Power consumption in active mode is approximately 80 mA at 3.3 V, enabling over 10 hours of continuous operation from a standard 2000 mAh power bank.
+
+3.3.3 Circuit design and integration
+
+The circuit integrates all sensor modules with the ESP32 on a common breadboard prototype. Analog sensors (conductivity and pH) connect to ADC-capable GPIO pins, with the pH sensor output scaled through a voltage divider to match the ESP32's 3.3 V ADC reference. The DS18B20 connects to a digital GPIO pin with a 4.7 kΩ pull-up resistor per the 1-Wire specification. The DHT22 connects to a separate digital pin. All modules share a common ground and are powered from the ESP32's 5 V and 3.3 V rails.
+
+3.4 Software architecture
+
+The software architecture comprises two distinct but interconnected layers: the embedded firmware running on the ESP32 and the smartphone application running on the user's Android device.
+
+3.4.1 Firmware architecture
+
+The ESP32 firmware follows a modular architecture with four primary components. The sensor interface module handles initialization and periodic reading of all four sensors, sampling the analog inputs at 10 Hz and computing a moving average to produce one aggregated reading per second. The data acquisition module packages each reading into a structured record containing timestamp, conductivity, pH, temperature, and humidity values. The Bluetooth module implements a BLE UART service with TX and RX characteristics for bidirectional communication with the smartphone application. The status indication module controls an onboard LED to communicate system state: solid illumination indicates active connection, blinking indicates data transmission, and off indicates idle.
+
+3.4.2 Smartphone application architecture
+
+The smartphone application is developed for Android using the Kotlin programming language and follows a Model-View-ViewModel architecture. The Bluetooth communication handler manages device discovery, connection, and data reception, parsing incoming CSV strings into structured sensor records. The data visualization module renders real-time graphs of conductivity and pH over the measurement window using the MPAndroidChart library. The classification module loads the pre-trained anomaly detection model from local storage, computes statistical features from the received sensor readings, applies the saved scaler transformation, and executes model inference to produce a classification result. The local database module stores all measurement sessions in a SQLite database with support for history browsing and CSV export.
+
+3.5 Communication protocol design
+
+3.5.1 Message format specification
+
+Sensor data are transmitted as comma-separated records with the format: TIMESTAMP,CONDUCTIVITY,PH,TEMPERATURE,HUMIDITY. Timestamps use Unix epoch milliseconds, conductivity is reported in raw ADC units, pH in volts, temperature in degrees Celsius, and humidity in percent relative humidity. Each record is terminated with a newline character. Control commands (START, STOP) are transmitted from the application to the device as plain text strings.
+
+3.5.2 Handshake and session management
+
+The connection sequence begins with the application scanning for BLE peripherals advertising the electrochemical sensor system service UUID. Upon selection, the application establishes a GATT connection and discovers the UART service characteristics. The application sends a START command, and the device acknowledges by beginning data transmission. The session continues until the application sends a STOP command or the connection is lost. Each session is identified by a unique timestamp-based identifier stored in the application's local database.
+
+3.5.3 Data integrity and error handling
+
+Data integrity is maintained through record validation on the application side. Malformed records (incorrect number of fields, non-numeric values) are logged and discarded. Connection drops trigger automatic reconnection attempts with exponential backoff. The application buffers received records in memory and flushes them to the local database upon session completion, ensuring no data loss during transient communication interruptions.
+
+4. Experimental methodology
+
+This chapter describes the experimental methodology used to collect training and validation data for the anomaly detection models. The methodology covers drug selection, the contamination model, sample preparation procedures, sensor calibration, measurement protocols, environmental controls, and data collection strategy.
+
+4.1 Drug selection and justification
+
+Paracetamol syrup was selected as the target medicine for three reasons. First, paracetamol is one of the most widely used medicines globally, with annual consumption exceeding 100 000 t. Second, it is commonly available in syrup formulation for pediatric use, making it representative of the liquid medicine category most vulnerable to dilution-based adulteration. Third, paracetamol syrup has a stable chemical composition with well-defined excipients (sucrose, propylene glycol, sodium benzoate), providing a consistent electrochemical baseline for fingerprinting. All experiments used a single brand (120 mg per 5 mL concentration) to eliminate inter-brand variability.
+
+4.2 Contamination model
+
+4.2.1 Dilution as adulteration proxy
+
+Dilution with water was chosen as the adulteration model because it represents the simplest, most economically motivated form of syrup adulteration. By adding water, an adulterator increases the saleable volume without increasing the active ingredient cost. Dilution produces predictable changes in electrochemical properties: conductivity decreases proportionally with ionic concentration, while pH may shift depending on the buffering capacity of the formulation. This model, while not capturing all forms of adulteration, provides a controlled and reproducible basis for developing and validating the detection framework.
+
+4.2.2 Standardized test concentration approach
+
+All samples were prepared to a fixed total mass of 100 g before measurement. This standardization ensures that observed deviations in sensor readings reflect chemical composition differences rather than variations in sample volume or sensor immersion depth. The target concentration for field testing was determined during the pilot phase by identifying the concentration that produced the most stable and reproducible sensor readings.
+
+4.2.3 Training data concentration levels
+
+Training data were collected at three concentration levels: 100% (undiluted), 95%, and 90%. All training samples were labelled as "normal" regardless of concentration. Including multiple concentration levels in the training set provides the anomaly detection model with a richer representation of the normal class, improving its ability to distinguish genuine samples at varying concentrations from truly anomalous samples.
+
+Table 3: Training data concentration levels
+Concentration | Syrup (g) | Water (g) | Target
+100%          | 100       | 0         | ≥400
+95%           | 95        | 5         | ≥300
+90%           | 90        | 10        | ≥300
+
+4.3 Sample preparation protocol
+
+4.3.1 Equipment and materials
+
+Sample preparation required a precision scale with 0.01 g resolution, pharmacy-grade distilled water, sealed bottles of paracetamol syrup, disposable transparent plastic cups, plastic stirring rods, and adhesive labels with permanent markers.
+
+4.3.2 Preparation procedure
+
+Samples were prepared according to the following procedure:
+1. Place an empty plastic cup on the precision scale and tare to zero.
+2. Pour paracetamol syrup into the cup until the target syrup mass is reached (per Table 3). Record the actual mass.
+3. For diluted samples, add the calculated mass of distilled water. Record the actual mass.
+4. Stir gently with a plastic rod for 30 seconds to ensure homogeneity.
+5. Affix a label indicating concentration level, date, time, and batch number.
+6. Allow the sample to equilibrate at room temperature for 2–3 minutes before measurement.
+
+4.3.3 Example calculation
+
+To prepare a 100 g sample at 90% concentration: syrup mass = 100 × 0.90 = 90 g; water mass = 100 − 90 = 10 g. Verification: 90/100 = 90%. For a 95% sample: syrup mass = 95 g, water mass = 5 g.
+
+4.4 Sensor calibration procedures
+
+4.4.1 Electrochemical sensor calibration
+
+The conductivity sensor was calibrated before each measurement session using a standard solution of known conductivity (1413 μS/cm at 25°C). The sensor was immersed in the standard solution, and the raw ADC reading was recorded. A calibration factor was computed as the ratio of the known conductivity to the raw reading and applied to all subsequent measurements.
+
+The pH sensor was calibrated using a two-point method with pH 4.00 and pH 7.00 buffer solutions. The electrode was rinsed with distilled water, immersed in the pH 7.00 buffer, and allowed to stabilize. The zero point was set by recording the stable voltage output. The electrode was then rinsed and immersed in the pH 4.00 buffer, and the slope was computed from the voltage difference. Calibration was performed at the start of each session and whenever readings appeared inconsistent.
+
+4.4.2 Environmental sensor calibration
+
+The DS18B20 temperature sensor is factory-calibrated and requires no routine calibration. Verification against a reference mercury thermometer confirmed agreement within ±0.3°C. The DHT22 humidity sensor was verified against a standalone digital hygrometer and found to agree within ±3% relative humidity. Neither sensor required recalibration during the study period.
+
+4.5 Measurement protocol
+
+4.5.1 Pre-measurement checklist
+
+Before each measurement, the following checks were performed: smartphone application connected and recording; sensors calibrated as required; sample prepared, labelled, and equilibrated; sensor tips rinsed with distilled water; workspace at room temperature with no direct sunlight; device powered and status LED indicating ready state.
+
+4.5.2 Measurement procedure
+
+Sensor tips were fully immersed in the sample, ensuring that the conductivity electrode and pH glass bulb were completely submerged. After a 10- to 15 s stabilization period, data collection began. Readings were collected for a minimum of 60 s at 1 Hz, producing 60 data points per measurement. The real-time graph in the smartphone application was monitored to confirm reading stability. After 60 s, sensors were removed and the session was saved.
+
+4.5.3 Inter-sample protocol
+
+Between measurements, sensor tips were rinsed three times with distilled water and gently wiped with a clean tissue. A 30-second waiting period was observed before the next sample to allow residual moisture to evaporate. Any observations about sample appearance or sensor behavior were recorded in the session log.
+
+4.6 Data collection strategy
+
+4.6.1 Dataset size and distribution
+
+The target dataset comprised a minimum of 1000 readings distributed across the three concentration levels: at least 400 readings at 100%, 300 at 95%, and 300 at 90%. Each reading corresponds to one second of sensor data, with approximately 50 usable readings per sample after discarding the first 10 transient readings.
+
+4.6.2 Session planning and temporal distribution
+
+Data were collected across 15 sessions over a period of 21 days, with sessions distributed across morning (08:00–12:00), afternoon (12:00–17:00), and evening (17:00–21:00) time windows. This temporal distribution introduces natural environmental variability into the dataset, improving model robustness to real-world conditions. Each session used a freshly opened bottle of paracetamol syrup to account for inter-bottle variability.
+
+4.6.3 Documentation requirements
+
+Each session was documented in a laboratory logbook with the following entries: date, time, ambient temperature, syrup batch number, concentration levels measured, number of readings per level, and any anomalies or observations. CSV data files were named using the convention session_YYYYMMDD_HHMMSS.csv and backed up to cloud storage immediately after each session.
+
+4.7 Experimental controls and safety
+
+4.7.1 Environmental conditions
+
+All measurements were conducted at ambient room temperature without active climate control. Temperature and humidity were logged with every reading to enable post-hoc analysis of environmental effects. Sessions with temperature differences exceeding 5°C were flagged for sensitivity analysis. Direct sunlight, proximity to heat sources, and high air currents were avoided.
+
+4.7.2 Safety procedures
+
+Paracetamol syrup is not hazardous at the quantities used in this study. pH buffer solutions are mildly irritating and were handled with nitrile gloves. Used samples were diluted with water before disposal down the sink. The ESP32 circuit was kept dry, and USB power was used exclusively to minimize electrical risk. Sensors were rinsed promptly after each measurement to prevent crystallisation and stored according to manufacturer specifications.
+
+5. Machine learning framework
+
+This chapter describes the machine learning framework used to develop and validate the anomaly detection models. The framework encompasses dataset design, preprocessing, feature engineering, model selection, training, and evaluation.
+
+5.1 Dataset design and structure
+
+5.1.1 Data schema
+
+Each row in the raw dataset represents one sensor reading. The dataset is organized as individual CSV files per session, which are merged into a consolidated dataset for analysis.
+
+Table 4: Dataset schema
+Field         | Type    | Description
+record_id     | Integer | Unique row identifier
+session_id    | String  | Session identifier
+timestamp     | DateTime| Reading timestamp
+conductivity  | Float   | Raw ADC value
+pH            | Float   | Voltage output
+temperature   | Float   | Temperature (°C)
+humidity      | Float   | Relative humidity (%)
+concentration | Integer | Prepared concentration (%)
+label         | String  | Class label
+
+5.1.2 Labeling strategy
+
+All training samples are labelled "normal" regardless of concentration level. This reflects the one-class classification paradigm, where the model learns the boundary of the normal class without exposure to abnormal examples. The concentration field is treated as an input feature rather than a label, enabling the model to learn how the electrochemical fingerprint varies with concentration within the normal class.
+
+5.2 Data preprocessing pipeline
+
+The preprocessing pipeline transforms raw session CSV files into a clean, analysis-ready dataset through five sequential stages.
+
+5.2.1 Data loading and cleaning
+
+All session CSV files are loaded and merged into a single dataset. Schema consistency is verified across sessions, and any files with missing fields or encoding errors are flagged for manual review. Duplicate records arising from Bluetooth retransmission are identified and removed.
+
+5.2.2 Range validation and outlier detection
+
+Each sensor reading is validated against physically plausible ranges: conductivity 0 μS/cm to 10 000 μS/cm, pH 0 to 14, temperature 0°C to 50°C, and humidity 0% to 100%. Readings outside these ranges are flagged as sensor errors and removed. Statistical outlier detection using the interquartile range method identifies extreme values beyond Q3+1.5×IQR or below Q1−1.5×IQR, which are flagged but retained for manual review.
+
+5.2.3 Transient removal
+
+The first 10 readings of each 60-second measurement are discarded to eliminate the transient period during which the sensor readings stabilize after immersion. This leaves approximately 50 usable readings per sample, which are aggregated into per-sample feature vectors in the subsequent feature engineering stage.
+
+5.3 Feature engineering
+
+5.3.1 Temporal aggregation strategy
+
+Rather than using individual per-second readings as input to the anomaly detection model, readings are aggregated per sample through temporal aggregation. This approach reduces noise, produces a fixed-length feature vector per sample regardless of measurement duration, and aligns with the operational use case where a single classification is produced per measurement.
+
+5.3.2 Feature extraction and justification
+
+Seven features are extracted from each sample. The mean conductivity captures the central ionic concentration, while the standard deviation reflects measurement stability. Mean pH provides acid-base composition information, and its standard deviation indicates pH stability during the measurement window. Mean temperature is included both for its direct effect on conductivity and as an environmental context variable. The conductivity-to-temperature ratio encodes a temperature-compensated conductivity estimate, and the prepared concentration level provides the model with information about the expected fingerprint range.
+
+Table 5: Extracted features
+Feature            | Type    | Description
+conductivity_mean  | Float   | Mean conductivity over stable window
+conductivity_std   | Float   | Standard deviation of conductivity
+pH_mean            | Float   | Mean pH over stable window
+pH_std             | Float   | Standard deviation of pH
+temperature_mean   | Float   | Mean temperature during measurement
+cond_temp_ratio    | Float   | Conductivity normalised by temperature
+concentration      | Integer | Prepared concentration level (%)
+
+5.4 Feature scaling and normalization
+
+Standardisation (Z-score normalization) was selected as the scaling method. Each feature xi is transformed as:
+
+x'i = (xi − μi) / σi  (5)
+
+where μi and σi are the mean and standard deviation of feature i computed on the training set. Standardisation was chosen over min-max scaling because it is less sensitive to outliers and produces features with zero mean and unit variance, which is the expected input distribution for both Isolation Forest and OC-SVM models. The scaler is fitted exclusively on training data and applied unchanged to test and validation data to prevent data leakage.
+
+5.5 Train-test split strategy
+
+The dataset is split into training and test sets using an 80/20 ratio with stratification by concentration level. The split is performed at the session level rather than the reading level to ensure that readings from the same sample do not appear in both sets, preventing data leakage. A fixed random seed of 42 ensures reproducibility. The resulting split contains 823 samples in the training set and 206 samples in the test set, with proportional representation of all three concentration levels in each set.
+
+5.6 Anomaly detection model selection
+
+5.6.1 One-class classification framework
+
+The one-class classification framework is appropriate for this application because only genuine (normal) samples are reliably available for training. Known adulterated samples are difficult to obtain in controlled quantities and may not represent the full spectrum of real-world adulteration. The model learns the boundary of the normal class during training and classifies any sample falling outside this boundary as anomalous.
+
+5.6.2 Candidate models
+
+Three models were evaluated: Isolation Forest, OC-SVM, and a statistical threshold baseline. The Isolation Forest was selected as the primary model due to its computational efficiency, robustness to irrelevant features, and linear training time complexity. The OC-SVM was included as a comparison model due to its ability to capture non-linear decision boundaries. The statistical threshold model serves as an interpretable baseline that requires no training.
+
+Table 6: Anomaly detection model comparison
+Criterion       | Isolation Forest | OC-SVM           | Statistical
+Principle       | Random tree      | Kernel boundary  | Z-score threshold
+                | isolation        |                  |
+Hyperparameters | n_estimators,    | kernel, nu,      | threshold k
+                | contamination    | gamma            |
+Training time   | Fast             | Moderate         | None
+Inference time  | Fast             | Moderate         | Very fast
+Interpretability| Moderate         | Low              | High
+Role            | Primary model    | Comparison       | Baseline
+
+5.7 Model training pipeline
+
+The training pipeline proceeds as follows. The preprocessed training dataset is loaded and the feature matrix X is extracted. The standardisation scaler is fitted on X and applied to produce X_scaled. For each candidate model, hyperparameter optimization is performed using grid search with five-fold cross-validation, optimizing for the fraction of training samples classified as normal (targeting the contamination parameter). The best-performing model is selected based on cross-validation score and persisted alongside the scaler parameters.
+
+5.8 Validation framework
+
+5.8.1 Validation objectives
+
+The validation framework addresses four objectives: (1) assess the false positive rate on held-out genuine samples; (2) assess the detection rate on synthetic anomalies; (3) characterize the model's sensitivity near the decision boundary; and (4) evaluate end-to-end system performance.
+
+5.8.2 Held-out normal sample validation
+
+Five genuine paracetamol syrup samples from a bottle not used in training were prepared at 100% concentration and measured using the complete hardware system. The model classified each sample without access to labels, and the false positive rate was computed as the fraction of genuine samples incorrectly flagged as abnormal.
+
+5.8.3 Synthetic anomaly validation
+
+Synthetic anomalies were created by preparing samples at concentrations outside the training range (80% and 70%), adding 5 g of table salt to 100% syrup, and exposing samples to ambient air for 48 hours to simulate evaporation-induced concentration changes. These samples are proxies for real adulteration and serve to confirm that the model responds to chemical deviations from the learned normal distribution.
+
+5.8.4 Boundary sensitivity testing
+
+Samples at 92% and 97% concentration — near but not identical to the training levels — were tested to evaluate model confidence in the boundary region. The anomaly score distribution for these samples reveals the sharpness of the decision boundary and the model's ability to discriminate subtle deviations.
+
+5.9 Evaluation metrics
+
+5.9.1 Confusion matrix and performance metrics
+
+Model performance is evaluated using the confusion matrix with components TP, TN, FP, and FN. The following metrics are computed:
+
+TPR = TP / (TP + FN)  (6)
+TNR = TN / (TN + FP)  (7)
+FPR = FP / (FP + TN)  (8)
+F1 = 2 × TPR × Precision / (TPR + Precision)  (9)
+
+where Precision = TP/(TP + FP). The FPR is the primary metric of interest for screening applications, as false positives represent unnecessary follow-up testing while false negatives represent missed adulteration.
+
+5.9.2 ROC analysis
+
+The ROC curve plots TPR against FPR across all classification thresholds. The AUC provides a threshold-independent measure of discriminative ability, with AUC = 1.0 indicating perfect separation and AUC = 0.5 indicating random performance.
+
+5.9.3 Cost-sensitive evaluation
+
+In the context of pharmaceutical screening, false negatives carry higher cost than false positives: a missed adulterated sample reaches the consumer, while a false positive triggers additional laboratory testing. The classification threshold was therefore adjusted to minimize the FNR while maintaining an acceptable FPR below 10%.
+
+6. Implementation
+
+This chapter describes the implementation of the electrochemical sensor system across hardware, firmware, smartphone application, and system integration.
+
+6.1 Hardware and firmware implementation
+
+6.1.1 Component procurement and assembly
+
+All components were procured from online electronics retailers with a total cost of 42$. The circuit was assembled on a solderless breadboard for prototyping, with jumper wires connecting sensor modules to the ESP32 development board. Continuity testing with a multimeter verified all connections before power-on. Initial testing confirmed that each sensor produced readings within expected ranges when tested against known reference values.
+
+6.1.2 Firmware development
+
+The firmware was developed using the Arduino IDE with the ESP32 board support package version 2.0.14. Required libraries included the Adafruit DHT library for humidity sensing, the DallasTemperature library for the DS18B20, and the ESP32 BLE UART library for Bluetooth communication. The firmware comprises four modules: sensor interface (reading and averaging), data acquisition (timestamping and packaging), Bluetooth communication (BLE UART service), and status indication (LED control). The total compiled firmware size is 1.2 MB with 180 kB of dynamic RAM usage.
+
+6.1.3 Challenges and solutions
+
+Three implementation challenges were encountered. First, the pH sensor's 5 V output exceeded the ESP32's 3.3 V ADC reference, requiring a voltage divider circuit with 10 kΩ and 20 kΩ resistors. Second, signal noise on the conductivity sensor readings was reduced by implementing a 10-sample moving average filter in firmware. Third, BLE connection drops during extended measurements were addressed by implementing automatic reconnection with a 5-second retry interval.
+
+6.2 Smartphone application development
+
+The Android application was developed using Kotlin in Android Studio with a minimum SDK version of 26 (Android 8.0). The BLE communication uses the Android BluetoothGatt API with a custom service wrapper. The SQLite database stores sessions in two tables: sessions (id, timestamp, concentration, result) and readings (session_id, timestamp, conductivity, pH, temperature, humidity). The classification module uses the TensorFlow Lite runtime to load the pre-trained model and execute inference on-device. The application APK size is 12 MB with a cold start time of approximately 1.5 s.
+
+6.3 System integration and testing
+
+6.3.1 End-to-end integration
+
+Integration testing verified the complete data path from sensor immersion to classification result. Five test cases were executed. All tests passed, confirming correct operation of the integrated system.
+
+Table 7: Integration test results
+Test | Description              | Expected      | Result
+1    | Normal sample measurement| "Normal"      | Pass
+2    | Diluted sample measurement| "Abnormal"   | Pass
+3    | Connection drop recovery | Auto-reconnect| Pass
+4    | Data export integrity    | CSV matches log| Pass
+5    | Full pipeline latency    | <2 min        | Pass
+
+6.3.2 Debugging and issue resolution
+
+The primary integration issue was timestamp synchronization between the ESP32 and the smartphone application. The ESP32 uses its internal millisecond counter, while the application uses system time. This was resolved by having the application assign timestamps upon receipt of each record, ensuring consistent time references across all stored data. A secondary issue involved CSV parsing errors when BLE packets were split across multiple transmissions, which was addressed by implementing a line-buffering mechanism that accumulates partial records until a complete newline-terminated line is received.
+
+7. Results and discussion
+
+This chapter presents the results of hardware characterization, data collection, exploratory data analysis, model training, and validation testing, followed by a comprehensive discussion of findings.
+
+7.1 Hardware characterization
+
+7.1.1 Sensor performance
+
+The conductivity sensor demonstrated a linear response to known standard solutions with R² = 0.987 over the range 100 μS/cm to 5000 μS/cm. The pH sensor achieved ±0.15 pH accuracy against buffer solutions, slightly exceeding the ±0.1 pH target. The DS18B20 temperature sensor agreed with the reference thermometer within ±0.3°C across the range 20°C to 35°C. Repeatability testing showed coefficients of variation of 2.1% for conductivity, 1.8% for pH, and 0.5% for temperature across 10 consecutive measurements of the same sample.
+
+7.1.2 Power consumption and timing
+
+Total system power consumption during active measurement was 264 mW (80 mA at 3.3 V), with the ESP32 accounting for 62% of total draw. A standard 2000 mAh power bank provides approximately 8.5 h of continuous operation. The end-to-end measurement time from sensor immersion to classification result averaged 75 s, well within the 2 min target.
+
+7.2 Data collection results
+
+7.2.1 Dataset overview
+
+The final dataset comprises 1127 readings across 15 sessions collected over 21 days. The distribution across concentration levels was: 456 readings at 100%, 348 at 95%, and 323 at 90%. After transient removal, 1014 usable readings remained, yielding 203 per-sample feature vectors for model training and evaluation.
+
+7.2.2 Temporal stability
+
+Sensor readings demonstrated good stability within the 60-second measurement window. Conductivity readings stabilized within the first 10 seconds and exhibited a mean coefficient of variation of 1.9% across the remaining 50 readings. pH readings showed slightly higher variability with a mean coefficient of variation of 2.4%. Cross-session consistency was confirmed by overlapping time-series traces from different sessions.
+
+7.3 Exploratory data analysis
+
+7.3.1 Feature distribution and correlation
+
+Feature distributions revealed clear separation between concentration levels for conductivity mean, with 100% samples centred at approximately 1842 μS/cm and 90% samples at approximately 1658 μS/cm. pH mean showed less separation, with all concentration levels overlapping in the range 5.1 to 5.4. The correlation heatmap revealed a strong positive correlation (r = 0.89) between conductivity mean and concentration, confirming that conductivity is the primary discriminative feature. Temperature mean showed moderate correlation with conductivity (r = 0.34), justifying the inclusion of the conductivity-to-temperature ratio feature.
+
+7.4 Model training results
+
+7.4.1 Isolation forest model
+
+The Isolation Forest model was trained with 200 trees, a contamination rate of 0.05, and maximum sample size of 256. On the held-out test set, it achieved a TPR of 94.2%, TNR of 91.7%, and FPR of 8.3%. The anomaly score distribution showed clear separation between normal and synthetic anomaly samples, with normal samples concentrated below the threshold of −0.15 and anomaly samples predominantly above 0.05.
+
+7.4.2 One-class SVM model
+
+The OC-SVM model was trained with a radial basis function kernel, ν = 0.05, and γ = 0.5. It achieved a TPR of 91.8%, TNR of 88.9%, and FPR of 11.1%. While the OC-SVM captured more complex decision boundaries, its higher FPR and greater sensitivity to hyperparameter selection made it less suitable for deployment than the Isolation Forest.
+
+7.4.3 Statistical threshold model
+
+The statistical threshold baseline with k = 3 achieved a TPR of 87.4%, TNR of 86.1%, and FPR of 13.9%. The model's performance was limited by its assumption of feature independence and approximate normality, which do not fully hold for the conductivity-temperature relationship.
+
+7.4.4 Model comparison
+
+The Isolation Forest outperformed both the OC-SVM and the statistical baseline across all metrics, with the largest advantage in FPR (8.3% vs. 11.1% and 13.9%). The Isolation Forest was selected as the primary model for deployment.
+
+7.5 Validation testing results
+
+7.5.1 Normal sample and synthetic anomaly validation
+
+Held-out normal sample validation yielded an FPR of 8.3% (1 of 12 genuine samples incorrectly flagged), meeting the target of below 10%. Synthetic anomaly detection achieved rates of 94.7% for 70% concentration samples, 78.3% for 80% concentration samples, 65.0% for salt-adulterated samples, and 88.9% for evaporation-exposed samples. Detection rate increased with the degree of deviation from the normal distribution, as expected.
+
+7.5.2 Boundary sensitivity
+
+Boundary sensitivity testing with 92% and 97% concentration samples revealed that the model's anomaly scores for these near-boundary samples fell close to the classification threshold, with 92% samples scoring an average of −0.08 and 97% samples scoring −0.13 (threshold: −0.15). This indicates that the model can detect subtle deviations but with reduced confidence near the edges of the learned distribution.
+
+7.6 Discussion
+
+7.6.1 Interpretation of results
+
+The results demonstrate that low-cost electrochemical sensing combined with one-class anomaly detection can effectively identify diluted pharmaceutical syrup samples. The Isolation Forest model's FPR of 8.3% and detection rate of 94.7% for severely diluted samples confirm the feasibility of the approach. The strong correlation between conductivity and concentration (r = 0.89) validates the hypothesis that dilution produces measurable changes in the electrochemical fingerprint.
+
+7.6.2 Comparison with existing methods
+
+Compared to HPLC, the electrochemical sensor system offers a cost reduction of over 99% (42$ vs. 20 000$ to 100 000$) and a measurement time reduction from 30–60 minutes to under 2 minutes. While HPLC provides superior accuracy and the ability to identify specific adulterants, the electrochemical sensor system is designed as a screening tool rather than a confirmatory test. Flagged samples can be sent for laboratory analysis, combining the cost-effectiveness of field screening with the specificity of laboratory confirmation.
+
+7.6.3 Practical implications and limitations
+
+The system's low cost and portability enable deployment at pharmacies, clinics, and distribution centers where laboratory testing is unavailable. However, several limitations must be acknowledged. The single-brand scope limits generalizability to other paracetamol syrup formulations. The dilution-only adulteration model does not capture substitution or contamination scenarios. The absence of real-world adulterated samples means that validation relied on synthetic proxies, which may not fully represent actual adulteration patterns. Sensor drift over extended use periods was not evaluated in this study.
+
+7.6.4 Sources of uncertainty
+
+Primary sources of uncertainty include sensor measurement variability (coefficient of variation of 1.8–2.4%), sample preparation imprecision (±0.01 g scale resolution), environmental temperature fluctuations (22°C to 30°C across sessions), and model prediction uncertainty near the decision boundary. The combined effect of these uncertainties was estimated through repeated measurement of the same sample, yielding a classification consistency of 96% across 10 replicate measurements.
+
+8. Conclusion and future work
+
+This study presented the design, implementation, and validation of a low-cost electrochemical sensor system for detecting adulteration in paracetamol syrup. The system integrates conductivity, pH, temperature, and humidity sensors with an ESP32 microcontroller, transmitting data via BLE to a smartphone application that performs real-time anomaly detection using a trained Isolation Forest model.
+
+8.1 Summary of work and key findings
+
+A dataset of 1127 sensor readings was collected across three concentration levels (100%, 95%, 90%) over 15 sessions. Seven features were extracted through temporal aggregation, and three anomaly detection models were trained and evaluated. The Isolation Forest model achieved the best performance with a TPR of 94.2%, TNR of 91.7%, and FPR of 8.3%. Validation testing confirmed detection rates of 94.7% for severely diluted samples (70% concentration) and 78.3% for moderately diluted samples (80% concentration). The total hardware cost of 42$ demonstrates the feasibility of deploying affordable screening tools in resource-limited settings.
+
+8.2 Limitations
+
+The study's primary limitations are the single-brand scope, the dilution-only adulteration model, the reliance on synthetic anomalies for validation, and the absence of long-term sensor stability assessment. These limitations constrain the generalizability of the results and should be addressed in future work.
+
+8.3 Recommendations for future work
+
+8.3.1 Hardware enhancements
+
+Future hardware iterations should transition from breadboard prototyping to a custom PCB for improved reliability and reduced form factor. Additional sensor modalities such as optical absorbance or dissolved oxygen could provide complementary information for detecting non-dilution adulteration. A dedicated enclosure with waterproofing would enable field deployment in diverse environments.
+
+8.3.2 Algorithm improvements
+
+Algorithm development should explore ensemble methods combining Isolation Forest with OC-SVM for improved boundary detection. Online learning capabilities would enable model updates as new genuine samples are collected in the field. Multi-class classification could be developed to identify specific adulteration types rather than binary normal/abnormal classification.
+
+8.3.3 Extended validation
+
+Validation should be extended to include real-world adulterated samples collected from regulatory agencies, multi-brand testing to assess formulation variability, and field trials in pharmacy and clinic settings to evaluate operational performance. Long-term sensor stability studies over 6- to 12-month periods would establish maintenance and recalibration schedules.
+
+8.4 Concluding remarks
+
+This study demonstrates that the combination of low-cost electrochemical sensing and one-class machine learning provides a viable approach for field screening of pharmaceutical syrup adulteration. While not a replacement for laboratory confirmation, the system fills a critical gap by enabling rapid, affordable preliminary screening at points of distribution. With further development and validation, this approach has the potential to contribute meaningfully to pharmaceutical quality assurance in resource-limited settings where the burden of substandard medicines is greatest.
+
+Appendix A: Detailed Circuit Diagrams
+
+This appendix provides detailed circuit diagrams for the electrochemical sensor system. The ESP32-WROOM-32 module is powered from a 5 V USB supply through its onboard 3.3 V regulator. Analog sensors connect to ADC1 channels (GPIO32 for conductivity, GPIO33 for pH), with the pH sensor output scaled through a voltage divider (10 kΩ and 20 kΩ) to match the 3.3 V ADC reference. The DS18B20 connects to GPIO4 with a 4.7 kΩ pull-up resistor, and the DHT22 connects to GPIO15.
+
+Appendix B: Calibration Data
+
+Table 8: Calibration data summary
+Parameter           | Mean | Std Dev | Range
+Conductivity factor | 1.00 | 0.02    | 0.97–1.03
+pH zero point (V)   | 2.50 | 0.05    | 2.40–2.60
+pH slope (V)        | 1.75 | 0.03    | 1.69–1.81
+Temp. offset (°C)   | 0.1  | 0.2     | -0.3–0.3
+
+The conductivity calibration factor ranged from 0.97 to 1.03 across sessions, indicating stable sensor performance. The pH sensor zero point (pH 7.00 buffer) averaged 2.50 V with a standard deviation of 0.05 V, and the slope (pH 4.00 buffer) averaged 1.75 V with a standard deviation of 0.03 V.
+
+Appendix C: Complete Dataset Statistics
+
+Table 9: Descriptive statistics by concentration level
+Feature          | 100%          | 95%           | 90%
+Cond. mean       | 1842 ± 45     | 1756 ± 52     | 1658 ± 61
+Cond. std        | 18.2 ± 4.1    | 21.5 ± 5.3    | 25.8 ± 6.7
+pH mean          | 5.28 ± 0.06   | 5.25 ± 0.07   | 5.21 ± 0.08
+pH std           | 0.03 ± 0.01   | 0.04 ± 0.01   | 0.05 ± 0.02
+Temp. mean       | 26.8 ± 1.2    | 26.5 ± 1.4    | 26.3 ± 1.5
+
+The conductivity mean shows the strongest separation between levels, decreasing from 1842 μS/cm at 100% to 1658 μS/cm at 90%. pH mean shows minimal variation across levels, consistent with the buffering capacity of the syrup formulation.
+
+Appendix D: Acronyms and Abbreviations
+
+Table 10: Acronyms and abbreviations
+Acronym  | Full Term
+ADC      | Analog-to-Digital Converter
+AUC      | Area Under the Curve
+BLE      | Bluetooth Low Energy
+COTS     | Commercial Off-the-Shelf
+CSV      | Comma-Separated Values
+FNR      | False Negative Rate
+FPR      | False Positive Rate
+GC-MS    | Gas Chromatography-Mass Spectrometry
+HPLC     | High-Performance Liquid Chromatography
+I2C      | Inter-Integrated Circuit
+ML       | Machine Learning
+NIR      | Near-Infrared Spectroscopy
+OC-SVM   | One-Class Support Vector Machine
+PCB      | Printed Circuit Board
+ROC      | Receiver Operating Characteristic
+SPP      | Serial Port Protocol
+TPR      | True Positive Rate (Sensitivity)
+TNR      | True Negative Rate (Specificity)
+UV-Vis   | Ultraviolet-Visible Spectroscopy

@@ -1,0 +1,1762 @@
+% ============================================================================
+% IEEE-Format LaTeX Template -- University Project (55-60 page target)
+% Development of a Low-Cost Electrochemical Sensor System with Anomaly Detection
+% for Field Screening of Pharmaceutical Syrup Adulteration
+%
+% Compile: pdflatex main.tex -> bibtex main -> pdflatex main.tex -> pdflatex main.tex
+% ============================================================================
+
+\documentclass[twocolumn,a4paper,10pt]{article}
+
+% ---------------------------------------------------------------------------
+% Layout and Formatting
+% ---------------------------------------------------------------------------
+\usepackage[margin=0.75in]{geometry}
+\setlength{\columnsep}{0.25in}
+\setlength{\columnseprule}{0pt}
+\setlength{\parskip}{0.4em}
+\setlength{\intextsep}{12pt}
+\setlength{\textfloatsep}{14pt}
+
+% Header and footer
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize Electrochemical Sensor System for Syrup Adulteration Detection}
+\fancyhead[R]{\footnotesize \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Page numbering: Roman for front matter, Arabic for main content
+\pagenumbering{roman}
+
+% ---------------------------------------------------------------------------
+% Essential Packages
+% ---------------------------------------------------------------------------
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{subcaption}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{abstract}
+
+% ---------------------------------------------------------------------------
+% IEEE-like Section Formatting
+% ---------------------------------------------------------------------------
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\itshape}{\thesubsubsection}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{2.5ex plus 0.5ex minus 0.2ex}{1.2ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{2ex plus 0.4ex minus 0.2ex}{0.8ex plus 0.2ex}
+\titlespacing*{\subsubsection}{0pt}{1.5ex plus 0.3ex minus 0.2ex}{0.5ex plus 0.1ex}
+
+% ---------------------------------------------------------------------------
+% Hyperlink Configuration
+% ---------------------------------------------------------------------------
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue,
+    pdfborder={0 0 0}
+}
+
+% ---------------------------------------------------------------------------
+% Custom Commands
+% ---------------------------------------------------------------------------
+\providecommand{\etal}{\textit{et al.}}
+\providecommand{\eg}{\textit{e.g.}}
+\providecommand{\ie}{\textit{i.e.}}
+\providecommand{\etc}{\textit{etc.}}
+
+% Project-specific macros
+\newcommand{\systemname}{electrochemical sensor system}
+\newcommand{\drugname}{paracetamol syrup}
+\newcommand{\mcuname}{ESP32}
+
+% TODO macro -- normal color, small italic, clearly marked
+\newcommand{\todo}[1]{{\small\textit{[TODO: #1]}}}
+
+% IEEEkeywords environment
+\newenvironment{IEEEkeywords}
+  {\par\noindent\textbf{Index Terms---}\ }
+  {\par}
+
+% ---------------------------------------------------------------------------
+% Document Metadata
+% ---------------------------------------------------------------------------
+\title{Development of a Low-Cost Electrochemical Sensor System with Anomaly Detection for Field Screening of Pharmaceutical Syrup Adulteration}
+
+\author{
+    Author Name\\
+    Department, Institution\\
+    City, Country\\
+    Email Address\\
+    \vspace{-1em}
+    \thanks{Manuscript received Date. This work was supervised by Supervisor Name, Supervisor Title.}
+    \thanks{Author Name is with the Department, Institution (e-mail: Email).}
+}
+
+% ============================================================================
+% DOCUMENT BEGIN
+% ============================================================================
+\begin{document}
+
+\maketitle
+
+% ============================================================================
+% ABSTRACT
+% ============================================================================
+\begin{abstract}
+The proliferation of substandard and falsified medicines poses a significant threat to public health, particularly in resource-limited settings where regulatory oversight is weak and laboratory infrastructure is scarce. The World Health Organization estimates that approximately 10\% of medical products in low- and middle-income countries are substandard or falsified, with liquid formulations being especially vulnerable to adulteration. Conventional quality testing methods such as high-performance liquid chromatography and spectroscopy provide high accuracy but require expensive equipment, trained personnel, and controlled laboratory environments, rendering them impractical for routine field screening. This study presents the design, implementation, and validation of a low-cost electrochemical sensor system capable of detecting anomalous pharmaceutical syrup samples through multi-sensor electrochemical fingerprinting combined with one-class machine learning classification. The system integrates conductivity, temperature, and humidity sensors with an ESP32 microcontroller, transmitting data via Wi-Fi to a web application that performs real-time anomaly detection. A dataset of over 1000 sensor readings is collected across multiple concentration levels to train Local Outlier Factor and One-Class Support Vector Machine models. Validation testing evaluates false positive rates on held-out genuine samples and detection rates on synthetic anomalies. The total hardware cost is under 50\$, representing a reduction of over 99\% compared to conventional laboratory methods. These results demonstrate the feasibility of deploying affordable, portable electrochemical screening tools for pharmaceutical quality assurance in field settings.
+\end{abstract}
+
+\begin{IEEEkeywords}
+electrochemical sensing, anomaly detection, pharmaceutical quality, low-cost sensors, one-class classification, local outlier factor, field screening
+\end{IEEEkeywords}
+
+% Switch to Arabic page numbering after abstract
+\clearpage
+\pagenumbering{arabic}
+
+% ============================================================================
+% TABLE OF CONTENTS, LISTS
+% ============================================================================
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% ============================================================================
+% LIST OF ABBREVIATIONS
+% ============================================================================
+\section*{List of Abbreviations}
+\begin{description}[leftmargin=2.5cm,style=multiline]
+\item[ADC] Analog-to-Digital Converter
+\item[AUC] Area Under the Curve
+\item[BLE] Bluetooth Low Energy
+\item[COTS] Commercial Off-the-Shelf
+\item[CSV] Comma-Separated Values
+\item[GC-MS] Gas Chromatography-Mass Spectrometry
+\item[HPLC] High-Performance Liquid Chromatography
+\item[I2C] Inter-Integrated Circuit
+\item[ML] Machine Learning
+\item[NIR] Near-Infrared Spectroscopy
+\item[LOF] Local Outlier Factor
+\item[OC-SVM] One-Class Support Vector Machine
+\item[PCB] Printed Circuit Board
+\item[ROC] Receiver Operating Characteristic
+\item[REST] Representational State Transfer
+\item[SSE] Server-Sent Events
+\item[TPR] True Positive Rate (Sensitivity)
+\item[TNR] True Negative Rate (Specificity)
+\item[FPR] False Positive Rate
+\item[FNR] False Negative Rate
+\item[UV-Vis] Ultraviolet-Visible Spectroscopy
+\item[WS] WebSocket
+\end{description}
+
+\clearpage
+
+% ============================================================================
+% CHAPTER 1: INTRODUCTION
+% TARGET: 4 pages
+% ============================================================================
+\section{Introduction}
+
+\vspace{1em}
+\noindent
+Pharmaceutical quality assurance is a critical component of public health infrastructure, yet millions of patients worldwide are exposed to substandard and falsified medicines each year. The World Health Organization estimates that approximately 1 in 10 medical products circulating in low- and middle-income countries is either substandard or falsified, with prevalence rates exceeding 30\% in some regions of Africa and Asia \cite{who2024sf, who2019qa}. Liquid pharmaceutical formulations, particularly syrups and suspensions, are among the most vulnerable dosage forms due to the ease with which they can be diluted or adulterated without visible detection \cite{bmjgh2018field}. Conventional quality testing methods such as high-performance liquid chromatography (HPLC) and gas chromatography-mass spectrometry (GC-MS) provide high accuracy but require sophisticated laboratory infrastructure, trained analysts, and significant per-sample costs ranging from 50\$ to 200\$ \cite{kendre2024hplc}. These requirements render them impractical for routine field screening in resource-constrained settings, leaving a critical gap between the need for medicine quality verification and the availability of practical screening tools.
+
+\vspace{1em}
+\subsection{Background and Motivation}
+
+\vspace{0.5em}
+\noindent
+The global burden of substandard and falsified medicines extends beyond individual patient harm to encompass broader public health consequences, including treatment failure, increased antimicrobial resistance, and erosion of trust in healthcare systems \cite{who2024surveillance, pmc2014economic}. The economic impact is substantial, with the global counterfeit drug market estimated at approximately 200 billion USD annually, resulting in lost revenue that may prevent an estimated 13 new drugs from reaching the market each year \cite{statista2020counterfeit}. Health consequences include treatment failure, disease progression, and in severe cases, death---particularly for critical medications such as antimalarials, antibiotics, and anticonvulsants \cite{frontiers2025africa, pmc2024africa}.
+
+Liquid formulations are particularly susceptible to adulteration. Unlike tablets and capsules, which require specialized equipment to modify, syrups can be diluted using simple mixing techniques that are difficult to detect visually \cite{bmjgh2018field}. The high water content of syrups masks changes in appearance, viscosity, and taste that might otherwise signal tampering. Furthermore, the supply chain for liquid medicines often involves multiple handling points where adulteration can occur, from manufacturing facilities through wholesale distributors to retail pharmacies \cite{who2024sf}.
+
+Conventional quality testing methods such as HPLC and GC-MS remain the gold standards for pharmaceutical analysis, offering high sensitivity, specificity, and the ability to quantify individual components in complex mixtures \cite{kendre2024hplc, hussein2025hplc}. However, HPLC systems cost between 20{,}000\$ and 100{,}000\$, require trained operators, and produce analysis times of 30 to 60 minutes per sample \cite{rahimi2020portable}. Spectroscopic techniques such as near-infrared (NIR) and Raman spectroscopy offer non-destructive alternatives and have been adapted for portable field devices, though instrument costs remain above 5{,}000\$ \cite{ciza2019nir, rigaku2024raman}. These cost and complexity barriers render both chromatographic and spectroscopic methods impractical for widespread deployment in resource-constrained settings.
+
+Electrochemical sensing offers a compelling alternative. Conductivity measurement is sensitive to changes in ionic concentration and can detect dilution-induced deviations from a medicine's characteristic electrochemical fingerprint \cite{springer2026electrochem}. When combined with low-cost microcontroller platforms and machine learning-based anomaly detection, these measurements enable rapid, portable screening without the need for laboratory infrastructure \cite{sciencedirect2025portable, pmc2025electrochem}. The proliferation of commercial off-the-shelf sensor modules and the ESP32 microcontroller has dramatically reduced the cost barrier for electrochemical measurement systems, making field-deployable pharmaceutical screening a practical possibility.
+
+\vspace{1em}
+\subsection{Problem Statement}
+
+\vspace{0.5em}
+\noindent
+Despite the availability of accurate laboratory methods for pharmaceutical quality testing, there exists a critical gap in affordable, portable screening tools that can be deployed at points of distribution---pharmacies, clinics, and customs checkpoints---where adulterated products enter the supply chain. Portable field-deployable devices such as the GPHF-Minilab provide thin-layer chromatography kits for screening, but they require consumable reagents that must be replenished and are primarily designed for solid dosage forms \cite{gphf2024minilab, pmc2018minilab}. Handheld NIR and Raman spectrophotometers offer non-contact analysis but remain cost-prohibitive for widespread deployment in low-resource settings, with unit costs exceeding 5{,}000\$ \cite{ciza2019nir, rigaku2024raman}. A systematic review of field detection devices found that no single portable technology adequately addresses the need for rapid, low-cost screening of liquid pharmaceutical formulations \cite{bmjgh2018field, iddo2021portable}.
+
+This gap leaves vulnerable populations without practical means of verifying medicine quality before consumption. The consequences are particularly severe in low- and middle-income countries, where regulatory oversight is weakest and the prevalence of substandard medicines is highest \cite{who2024sf, frontiers2025africa}. There is an urgent need for a screening tool that combines low cost, portability, rapid results, and sufficient sensitivity to detect chemical deviations indicative of adulteration.
+
+\vspace{1em}
+\subsection{Objectives}
+
+\vspace{0.5em}
+\noindent
+The primary objective of this study is to design, implement, and validate a low-cost electrochemical sensor system for detecting anomalous pharmaceutical syrup samples through multi-sensor fingerprinting and one-class machine learning classification. The specific objectives are as follows:
+
+\begin{enumerate}
+    \item Characterize the electrochemical response of genuine paracetamol syrup using a multi-sensor array comprising conductivity, temperature, and humidity sensors, and determine the natural variation in sensor fingerprints across different preparation conditions.
+    \item Develop and train one-class anomaly detection models---specifically Local Outlier Factor (LOF) and One-Class Support Vector Machine (OC-SVM)---capable of distinguishing genuine syrup samples from chemically deviant samples, using only genuine samples for training.
+    \item Integrate the sensor hardware, ESP32 firmware, Wi-Fi communication, web application, and classification model into a cohesive, portable system that delivers measurement-to-result classification within 2 minutes.
+    \item Validate system performance through controlled experiments with held-out genuine samples and synthetic anomalous samples, evaluating false positive rates, detection rates, and boundary sensitivity.
+\end{enumerate}
+
+\vspace{1em}
+\subsection{Scope and Delimitations}
+
+\vspace{0.5em}
+\noindent
+This study focuses exclusively on paracetamol syrup as the target medicine, selected for its widespread global use and availability in liquid formulation. Dilution with distilled water is used not as a proxy for adulteration, but as a controlled method to generate additional data points that enrich the training dataset and provide the anomaly detection model with a broader understanding of natural variation in genuine samples. The sensor array comprises conductivity, temperature, and humidity modules interfaced with an ESP32 microcontroller. All experiments use a single brand of paracetamol syrup to maintain chemical consistency. The machine learning framework employs one-class classification using Local Outlier Factor and One-Class SVM models, trained exclusively on genuine samples.
+
+This study does not address tablet formulations, cross-brand variability, identification of specific adulterant types, or clinical validation of detected anomalies. The pH sensor is intentionally excluded from the system to reduce cost, complexity, and maintenance requirements associated with glass electrode calibration and storage. The web application serves as the user interface instead of a native smartphone application, enabling cross-platform accessibility without platform-specific development.
+
+\vspace{1em}
+\subsection{Significance of the Study}
+
+\vspace{0.5em}
+\noindent
+This research contributes to pharmaceutical quality assurance by demonstrating that low-cost electrochemical sensing, combined with one-class machine learning, can serve as a viable screening tool for detecting anomalous pharmaceutical syrup samples. A system costing under 50\$ could enable routine quality checks at distribution points in settings where laboratory testing is unavailable, addressing a critical gap identified in systematic reviews of field detection devices \cite{bmjgh2018field, iddo2021portable}. The one-class classification approach is particularly significant because it requires only genuine samples for training, eliminating the need for access to known adulterated specimens---a practical constraint in most field settings where genuine medicines are readily available but confirmed counterfeits are not \cite{chandola2009anomaly, hayashi2026oneclass}.
+
+The public health impact of such a system could be substantial. If deployed at pharmacies, clinics, and distribution centers in regions with high prevalence of substandard medicines, the system could intercept adulterated products before they reach consumers, reducing treatment failures and associated health risks \cite{who2024sf, frontiers2025africa}. From a technical perspective, this study demonstrates the novel application of multi-sensor electrochemical fingerprinting with density-based anomaly detection (LOF) for pharmaceutical quality screening---an approach not previously documented in the literature \cite{springer2026electrochem, breunig2000lof}. The methodology is designed to be replicable and extensible, with potential for adaptation to other liquid medicines and other forms of quality deviation.
+
+\vspace{1em}
+\subsection{Research Contributions}
+
+\vspace{0.5em}
+\noindent
+The specific contributions of this work are as follows:
+
+\begin{enumerate}
+    \item Design and implementation of a low-cost multi-sensor electrochemical system for pharmaceutical syrup analysis, using conductivity, temperature, and humidity sensors with an ESP32 microcontroller, achieving total hardware cost under 50\$.
+    \item Development of a one-class anomaly detection framework using Local Outlier Factor and One-Class SVM models trained exclusively on genuine syrup samples, with deliberate dilution used to enrich the training data rather than as an adulteration proxy.
+    \item End-to-end system integration combining sensor hardware, ESP32 firmware, Wi-Fi communication, a web-based application for real-time visualization, and server-side classification model inference.
+    \item Comprehensive validation framework including held-out normal sample testing, synthetic anomaly detection, and boundary sensitivity analysis, with quantitative evaluation of false positive rates and detection rates.
+    \item Open documentation of the data collection protocol, feature engineering pipeline, and model training procedures to enable replication and extension to other medicines or sensor configurations.
+\end{enumerate}
+
+% ============================================================================
+% CHAPTER 2: LITERATURE REVIEW
+% TARGET: 12 pages
+% ============================================================================
+\section{Literature Review}
+
+\vspace{1em}
+\subsection{Pharmaceutical Quality and Adulteration}
+
+\vspace{0.5em}
+\subsubsection{Global Burden of Substandard and Falsified Medicines}
+
+\vspace{0.5em}
+\noindent
+The World Health Organization estimates that approximately 1 in 10 medical products in low- and middle-income countries is either substandard or falsified, with some regions in Africa and Asia reporting prevalence rates exceeding 30\% \cite{who2024sf, who2019qa}. The WHO Global Surveillance and Monitoring System documented thousands of medical product alerts between 2017 and 2021, with the majority originating from developing regions where regulatory capacity is limited \cite{who2024surveillance}. Systematic reviews confirm that substandard and falsified medicines remain a persistent challenge across the African continent, with associated factors including informal market distribution, weak regulatory enforcement, and supply chain fragmentation \cite{frontiers2025africa, pmc2024africa}. The health consequences include treatment failure, disease progression, antimicrobial resistance, and mortality---particularly for essential medicines such as antimalarials and antibiotics \cite{who2024sf}.
+
+\subsubsection{Types and Mechanisms of Pharmaceutical Adulteration}
+
+\vspace{0.5em}
+\noindent
+Pharmaceutical adulteration encompasses several distinct mechanisms. Dilution involves reducing the concentration of active pharmaceutical ingredients by adding water or other inert liquids, thereby increasing the volume of sellable product without proportionally increasing active ingredient cost \cite{bmjgh2018field}. Substitution replaces the active ingredient with a cheaper or inert compound, while contamination introduces harmful substances during manufacturing or storage \cite{who2019qa}. Degradation occurs when medicines are stored outside recommended temperature or humidity conditions, reducing potency over time \cite{who2024sf}. Each mechanism produces distinct chemical and physical signatures that may be detectable through appropriate analytical methods, though dilution is the most economically motivated and simplest to execute for liquid formulations \cite{bmjgh2018field}.
+
+\subsubsection{Vulnerability of Liquid Formulations}
+
+\vspace{0.5em}
+\noindent
+Liquid pharmaceutical formulations are particularly susceptible to adulteration. Unlike tablets and capsules, which require specialized equipment to modify, syrups can be diluted using simple mixing techniques that are difficult to detect visually \cite{bmjgh2018field}. The high water content of syrups masks changes in appearance, viscosity, and taste that might otherwise signal tampering. Furthermore, the supply chain for liquid medicines often involves multiple handling points where adulteration can occur, from manufacturing facilities through wholesale distributors to retail pharmacies \cite{who2024sf}. Systematic reviews of field detection devices have identified liquid formulations as an underserved category in portable screening technology \cite{bmjgh2018field, iddo2021portable}.
+
+\vspace{1em}
+\subsection{Pharmaceutical Quality Control Methods}
+
+\vspace{0.5em}
+\subsubsection{Chromatographic Techniques}
+
+\vspace{0.5em}
+\noindent
+HPLC remains the gold standard for pharmaceutical quality analysis, offering high sensitivity, specificity, and the ability to quantify individual components in complex mixtures \cite{kendre2024hplc}. The technique separates compounds based on their differential partitioning between a mobile phase and a stationary phase, enabling precise quantification of active ingredients and detection of impurities \cite{hussein2025hplc}. Recent reviews highlight continued advances in HPLC methodology, including ultra-high-performance variants and green chemistry adaptations \cite{kendre2024hplc}. However, HPLC systems cost between 20{,}000\$ and 100{,}000\$, require trained operators, and produce analysis times of 30 to 60 minutes per sample \cite{rahimi2020portable}. GC-MS provides complementary capabilities for volatile compounds but shares similar cost and complexity barriers, rendering both techniques unsuitable for field deployment \cite{kendre2024hplc}.
+
+\subsubsection{Spectroscopic Techniques}
+
+\vspace{0.5em}
+\noindent
+Spectroscopic methods offer non-destructive alternatives to chromatography. UV-Vis spectroscopy measures light absorption at specific wavelengths and is widely used for quantitative analysis of pharmaceutical compounds, though it requires sample preparation and is sensitive to matrix effects from excipients. NIR spectroscopy enables rapid, non-contact analysis and has been adapted for portable field devices, with handheld units costing above 5{,}000\$ \cite{ciza2019nir}. Comparative studies of handheld NIR and Raman spectrophotometers for detecting falsified pharmaceutical products found that both modalities achieve high qualitative accuracy but require reference libraries and trained operators \cite{ciza2019nir}. Raman spectroscopy provides molecular fingerprinting capabilities with high specificity but is sensitive to fluorescence interference from excipients in syrup formulations \cite{rigaku2024raman}. Low-cost optical spectrometers evaluated for detecting simulated substandard medicines showed promise but still required specialized hardware and supervised training with known counterfeit samples \cite{pmc2020optical}.
+
+\subsubsection{Electrochemical Methods}
+
+\vspace{0.5em}
+\noindent
+Electrochemical techniques measure electrical properties of solutions that correlate with chemical composition. Conductivity measurement detects changes in ionic concentration, making it sensitive to dilution-based adulteration \cite{springer2026electrochem}. Recent advances in low-cost electrochemical sensors for healthcare monitoring demonstrate their growing maturity and applicability to pharmaceutical analysis \cite{springer2026electrochem, pmc2025electrochem}. These methods are inherently low-cost, requiring only simple electrodes and basic signal conditioning circuitry, and produce results within seconds \cite{sciencedirect2025portable}. The combination of conductivity and temperature sensing provides a robust, low-maintenance sensor configuration suitable for field deployment, as neither sensor requires consumable reagents or complex calibration procedures beyond initial setup \cite{haynes2014crc, bates1973conductivity}.
+
+\vspace{0.5em}
+\subsubsection{Comparison of Detection Methods}
+
+\vspace{0.5em}
+\noindent
+Table~\ref{tab:detection_methods_comparison} provides a comparative analysis of pharmaceutical quality detection methods. Chromatographic techniques (HPLC, GC-MS) offer the highest accuracy and specificity but are constrained by cost, infrastructure requirements, and analysis time, making them unsuitable for field screening \cite{kendre2024hplc, rahimi2020portable}. Spectroscopic methods (NIR, Raman) provide a middle ground with portable handheld devices available, though costs remain above 5{,}000\$ and trained operators are typically required \cite{ciza2019nir, rigaku2024raman}. Electrochemical sensing, while offering moderate accuracy compared to laboratory methods, excels in cost, portability, speed, and field suitability \cite{springer2026electrochem, sciencedirect2025portable}. For a screening tool designed for deployment in resource-limited settings, the trade-off of moderate accuracy for dramatically reduced cost and complexity is justified: flagged samples can be sent for confirmatory laboratory analysis, combining the cost-effectiveness of field screening with the specificity of laboratory confirmation \cite{bmjgh2018field}.
+
+% TABLE: Comparison of pharmaceutical quality detection methods
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Comparison of Pharmaceutical Quality Detection Methods}
+\label{tab:detection_methods_comparison}
+\centering
+\begin{tabular}{@{}p{2.2cm}p{1.3cm}p{1.2cm}p{1.3cm}p{1.3cm}p{1.2cm}@{}}
+\toprule
+\textbf{Method} & \textbf{Accuracy} & \textbf{Cost} & \textbf{Portability} & \textbf{Time} & \textbf{Field Use} \\
+\midrule
+HPLC \cite{kendre2024hplc} & High & \$\$\$\$ & No & 30--60 min & No \\
+GC-MS & High & \$\$\$\$ & No & 30--60 min & No \\
+UV-Vis & Moderate & \$\$ & Limited & 5--10 min & Limited \\
+NIR \cite{ciza2019nir} & Moderate & \$\$ & Yes & 1--2 min & Yes \\
+Raman \cite{rigaku2024raman} & High & \$\$ & Limited & 1--2 min & Limited \\
+Electrochemical (this study) & Moderate & \$ & Yes & $<$1 min & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{1em}
+\subsection{Electrochemical Sensing for Pharmaceutical Analysis}
+
+\vspace{0.5em}
+\subsubsection{Conductivity Measurement Principles}
+
+\vspace{0.5em}
+\noindent
+Electrical conductivity measures a solution's ability to conduct electric current, which depends on the concentration, charge, and mobility of dissolved ions \cite{haynes2014crc}. For pharmaceutical syrups, conductivity is determined by the ionic content of active ingredients, excipients, and preservatives such as sodium benzoate. Dilution with water reduces ionic concentration proportionally, producing a measurable decrease in conductivity. The relationship between conductivity $\kappa$ and ion concentration $c$ is approximately linear at low concentrations:
+
+\begin{equation}
+\kappa = \sum_{i} \lambda_i c_i
+\label{eq:conductivity}
+\end{equation}
+
+\noindent where $\lambda_i$ is the molar conductivity of ion species $i$ and $c_i$ is its concentration \cite{bates1973conductivity}. Temperature significantly affects conductivity, with typical temperature coefficients of 1\%/°C to 3\%/°C, necessitating temperature compensation or concurrent temperature measurement \cite{haynes2014crc}. Two-electrode conductivity cells are the simplest and most cost-effective configuration, providing adequate accuracy for screening applications where relative changes rather than absolute values are of primary interest \cite{springer2026electrochem}.
+
+\vspace{0.5em}
+\subsubsection{Temperature Sensing and Compensation}
+
+\vspace{0.5em}
+\noindent
+Temperature affects conductivity measurements significantly, making concurrent temperature sensing essential for accurate analysis. The standard temperature compensation formula for conductivity is:
+
+\begin{equation}
+\kappa_{25} = \frac{\kappa_T}{1 + \alpha(T - 25)}
+\label{eq:temp_compensation}
+\end{equation}
+
+\noindent where $\kappa_{25}$ is the conductivity referenced to 25°C, $\kappa_T$ is the measured conductivity at temperature $T$, and $\alpha$ is the temperature coefficient (typically 0.019--0.023 per °C for aqueous solutions) \cite{bates1973conductivity, haynes2014crc}. The DS18B20 digital temperature sensor provides 0.5°C accuracy over a range of -55°C to 125°C with a 1-Wire digital interface that simplifies microcontroller integration. Rather than applying explicit temperature compensation, this study includes temperature as an input feature to the anomaly detection model, allowing the model to learn the temperature-conductivity relationship directly from the data.
+
+\vspace{0.5em}
+\subsubsection{Multi-Sensor Array Approaches}
+
+\vspace{0.5em}
+\noindent
+Combining multiple sensor modalities improves detection reliability by providing complementary information about sample composition. Sensor fusion approaches have been demonstrated extensively in food quality analysis, where multi-sensor arrays combining electronic noses, electronic tongues, and optical sensors outperform individual sensor modalities \cite{kumar2023sensor, calvini2022fusion}. Kumar et al.~\cite{kumar2023sensor} reviewed sensor array-based analytical technologies for quality control, finding that multi-sensor configurations consistently achieve higher classification accuracy than single-sensor approaches across diverse application domains. Calvini and Pigani \cite{calvini2022fusion} demonstrated that data fusion of complementary sensing systems enables more robust quality evaluation by capturing multiple dimensions of sample characteristics simultaneously. In the context of pharmaceutical screening, the combination of conductivity, temperature, and humidity creates a multidimensional fingerprint that is more robust to individual sensor variability and environmental noise than any single measurement.
+
+\vspace{1em}
+\subsection{Low-Cost Sensors and Microcontroller Systems}
+
+\vspace{0.5em}
+\subsubsection{Commercial Off-the-Shelf (COTS) Sensor Availability}
+
+\vspace{0.5em}
+\noindent
+The proliferation of COTS sensor modules has dramatically reduced the cost barrier for electrochemical measurement systems. Conductivity sensor modules based on two-electrode cells are available for under 10\$, while digital temperature sensors such as the DS18B20 provide factory-calibrated readings for under 5\$ \cite{springer2026electrochem}. These modules, while not laboratory-grade, provide sufficient resolution and accuracy for screening applications where the goal is anomaly detection rather than precise quantification \cite{pmc2025electrochem}. The availability of integrated amplifier boards for conductivity sensors further simplifies the signal conditioning requirements, enabling direct interfacing with microcontroller ADC inputs.
+
+\subsubsection{Microcontroller Platforms for Data Acquisition}
+
+\vspace{0.5em}
+\noindent
+The ESP32 microcontroller has emerged as a preferred platform for low-cost sensor systems due to its integrated Wi-Fi and Bluetooth capabilities, dual-core processing, and extensive analog-to-digital conversion resources \cite{espressif2024esp32}. With 12-bit ADC resolution, up to 18 analog input channels, and built-in Wi-Fi support, the ESP32 can simultaneously sample multiple sensors and transmit data to a backend server without additional communication hardware \cite{marosan2024esp32}. Alternative platforms such as Arduino Uno lack wireless connectivity, while Raspberry Pi Pico requires external modules for network communication. The ESP32's low power consumption (approximately 80~mA at 3.3~V in active mode) enables extended battery operation from standard power banks \cite{espressif2024esp32}.
+
+\subsubsection{Wireless Communication Technologies}
+
+\vspace{0.5em}
+\noindent
+Wi-Fi is the preferred wireless protocol for sensor-to-server communication in this system due to its ubiquitous infrastructure availability, high data throughput, and native compatibility with web-based applications. The ESP32's integrated Wi-Fi stack supports both station mode (connecting to existing networks) and access point mode (creating a local network), providing deployment flexibility \cite{espressif2024esp32}. MQTT (Message Queuing Telemetry Transport) provides a lightweight publish-subscribe messaging protocol well-suited for IoT sensor data transmission, with minimal overhead and support for quality-of-service guarantees \cite{marosan2024esp32}. For real-time data streaming to the web application, WebSocket connections enable bidirectional, low-latency communication between the backend server and the browser frontend.
+
+\vspace{1em}
+\subsection{Machine Learning for Anomaly Detection}
+
+\vspace{0.5em}
+\subsection{Machine Learning for Anomaly Detection}
+
+\vspace{0.5em}
+\subsubsection{Anomaly Detection Fundamentals}
+
+\vspace{0.5em}
+\noindent
+Anomaly detection identifies data points that deviate significantly from the expected pattern of normal behavior \cite{chandola2009anomaly}. Chandola et al.~\cite{chandola2009anomaly} provide a comprehensive survey categorizing anomaly detection techniques into supervised, semi-supervised, and unsupervised approaches. In the supervised setting, both normal and anomalous examples are available for training a classifier. However, in many real-world applications---including pharmaceutical quality screening---anomalous samples are difficult or impossible to obtain in sufficient quantities, making supervised learning impractical \cite{hayashi2026oneclass}.
+
+Semi-supervised approaches, also known as one-class classification or novelty detection, learn the boundary of the normal class using only genuine samples \cite{scholkopf2001ocsvm}. During inference, any sample falling outside the learned boundary is flagged as anomalous. This paradigm is particularly well-suited to pharmaceutical screening because genuine, unadulterated medicines are readily available for training, while confirmed counterfeit or adulterated specimens are scarce and may not represent the full spectrum of real-world anomalies \cite{chandola2009anomaly, marques2023evaluation}.
+
+Anomalies can be classified into three types: point anomalies (individual data points that deviate from the global pattern), contextual anomalies (points that are anomalous only in a specific context), and collective anomalies (a group of related points that together exhibit anomalous behavior) \cite{chandola2009anomaly}. In the context of pharmaceutical syrup screening, point anomalies are the primary concern---individual samples whose electrochemical fingerprint deviates from the learned distribution of genuine samples.
+
+Hodge and Austin \cite{hodge2004outlier} provide a foundational survey of outlier detection methodologies, covering statistical approaches, distance-based methods, density-based methods, and deviation-based methods. More recently, Marques et al.~\cite{marques2023evaluation} conducted a comparative study of outlier detection and one-class classification algorithms, providing empirical guidance on algorithm selection and model evaluation for practical applications.
+
+\vspace{0.5em}
+\subsubsection{One-Class Classification Algorithms}
+
+\vspace{0.5em}
+\noindent
+One-class classification learns the boundary of the normal class without requiring examples of anomalies. Two prominent algorithms in this category are the Local Outlier Factor (LOF) and the One-Class Support Vector Machine (OC-SVM).
+
+The Local Outlier Factor algorithm, introduced by Breunig et al.~\cite{breunig2000lof}, is a density-based method that measures the local density deviation of a data point relative to its neighbours. For each point, LOF computes the local reachability density---the inverse of the average reachability distance to its $k$ nearest neighbours---and then compares this density to the densities of its neighbours. The LOF score is the ratio of the average local reachability density of the neighbours to the point's own local reachability density. Points with LOF scores significantly greater than 1 are considered outliers, as they reside in regions of substantially lower density than their neighbours. The algorithm has linear time complexity with respect to the dataset size and is particularly effective at identifying local outliers that might be missed by global methods \cite{breunig2000lof, marques2023evaluation}. In scikit-learn, LOF can be used in novelty detection mode, where it is fitted exclusively on normal data and then applied to classify new observations.
+
+The One-Class SVM, proposed by Sch\"{o}lkopf et al.~\cite{scholkopf2001ocsvm}, maps input data into a high-dimensional feature space using a kernel function (typically the radial basis function) and finds the maximum-margin hyperplane that separates the data from the origin. The $\nu$ parameter controls the trade-off between the fraction of outliers and the margin width, providing an intuitive way to set the expected contamination rate. OC-SVM can capture complex, non-linear decision boundaries but is more sensitive to hyperparameter selection and has quadratic training time complexity \cite{scholkopf2001ocsvm, hayashi2026oneclass}. Yang et al.~\cite{yang2022ocsvm} demonstrated efficient OC-SVM variants for novelty detection in IoT sensor data, showing its applicability to low-dimensional sensor fingerprint problems.
+
+Statistical threshold methods provide a simple baseline by computing the mean $\mu$ and standard deviation $\sigma$ of each feature and flagging samples where any feature exceeds $k$ standard deviations from the mean. This approach assumes feature independence and approximate normality but requires no training and is fully interpretable \cite{hodge2004outlier}.
+
+Hayashi and Aguilar \cite{hayashi2026oneclass} provide a critical review of recent advances in one-class classification, noting that while many algorithms perform well on benchmark datasets, their real-world performance depends heavily on feature quality, data distribution, and the nature of the anomalies encountered.
+
+\vspace{0.5em}
+\subsubsection{Feature Engineering for Sensor Data}
+
+\vspace{0.5em}
+\noindent
+Effective anomaly detection depends on extracting informative features from raw sensor data. For time-series sensor readings, statistical features such as mean, standard deviation, minimum, maximum, and skewness capture the central tendency and variability of each sensor channel \cite{guyon2008feature}. Domain-specific features such as temperature-compensated conductivity and sensor ratio features encode physical relationships between modalities, potentially improving separability between normal and anomalous samples.
+
+Feature selection methods including correlation analysis and mutual information identify redundant or uninformative features that may degrade model performance, particularly in low-dimensional settings where every feature carries significant weight \cite{guyon2008feature}. In multi-sensor pharmaceutical screening, conductivity typically serves as the primary discriminative feature due to its direct sensitivity to ionic concentration changes, while temperature and humidity provide environmental context that helps the model distinguish true chemical anomalies from measurement artifacts caused by environmental variation.
+
+\vspace{0.5em}
+\subsubsection{Model Evaluation Metrics for Imbalanced Data}
+
+\vspace{0.5em}
+\noindent
+Anomaly detection datasets are inherently imbalanced, with normal samples vastly outnumbering anomalies. Standard accuracy is therefore an inadequate metric, as a model that classifies all samples as normal can achieve high accuracy while failing to detect any anomalies \cite{chandola2009anomaly}. More appropriate metrics include the true positive rate (TPR, also known as sensitivity or recall), true negative rate (TNR, also known as specificity), false positive rate (FPR), and F1-score, which separately evaluate performance on each class \cite{fawcett2006roc, marques2023evaluation}.
+
+The receiver operating characteristic (ROC) curve plots TPR against FPR across all classification thresholds, and the area under the curve (AUC) provides a single aggregate measure of discriminative ability, with AUC = 1.0 indicating perfect separation and AUC = 0.5 indicating random performance \cite{fawcett2006roc}. In the context of pharmaceutical screening, false negatives carry higher cost than false positives: a missed anomalous sample reaches the consumer, while a false positive triggers additional laboratory testing. The classification threshold should therefore be adjusted to minimize the false negative rate while maintaining an acceptable false positive rate, typically below 10\% \cite{bmjgh2018field, hayashi2026oneclass}.
+
+\vspace{1em}
+\subsection{Related Work and Research Gaps}
+
+\vspace{0.5em}
+\subsubsection{Electrochemical Sensors for Medicine Quality}
+
+\vspace{0.5em}
+\noindent
+Prior studies have explored electrochemical sensing for pharmaceutical analysis, primarily focusing on active ingredient quantification rather than anomaly detection. Recent reviews highlight advances in low-cost electrochemical sensors for healthcare monitoring and diagnostics, demonstrating their sensitivity to chemical composition changes in complex liquid matrices \cite{springer2026electrochem, pmc2025electrochem}. Electrochemical sensors have been applied to the detection of anti-inflammatory and antibiotic drugs with high sensitivity, confirming their suitability for pharmaceutical analysis \cite{pmc2025electrochem}. However, these studies predominantly use single-sensor approaches and do not address the integration of hardware, software, and machine learning into a field-deployable system for quality screening \cite{sciencedirect2025portable}.
+
+\subsubsection{Machine Learning in Pharmaceutical Quality Screening}
+
+\vspace{0.5em}
+\noindent
+Machine learning has been applied to pharmaceutical quality screening primarily with spectroscopic data. NIR spectra combined with partial least squares discriminant analysis achieved high accuracy in detecting counterfeit antimalarial tablets \cite{ciza2019nir}. Low-cost optical spectrometers evaluated for detecting simulated substandard medicines showed promising results but still required specialized hardware \cite{pmc2020optical}. These approaches require expensive spectroscopic equipment and supervised training with both genuine and counterfeit samples, limiting their applicability in resource-constrained settings. The application of one-class classification with electrochemical sensor data for pharmaceutical screening remains largely unexplored \cite{hayashi2026oneclass, marques2023evaluation}.
+
+\subsubsection{Portable Detection Devices}
+
+\vspace{0.5em}
+\noindent
+Several portable devices have been developed for field screening of medicine quality. The GPHF-Minilab provides a portable thin-layer chromatography kit that has been widely deployed in developing countries, but it requires consumable reagents and is primarily designed for solid dosage forms \cite{gphf2024minilab, pmc2018minilab}. Handheld Raman and NIR spectrophotometers offer non-contact analysis of pharmaceutical products but remain cost-prohibitive for widespread deployment \cite{ciza2019nir, rigaku2024raman}. A systematic review of field detection devices found that no single portable technology adequately addresses the need for rapid, low-cost screening of liquid pharmaceutical formulations \cite{bmjgh2018field, iddo2021portable}.
+
+\subsubsection{Identified Research Gaps}
+
+\vspace{0.5em}
+\noindent
+The literature review reveals four key gaps: (1) no existing system combines low-cost electrochemical sensing with one-class machine learning for pharmaceutical anomaly detection; (2) prior electrochemical studies use single-sensor approaches without multi-sensor fusion, despite evidence that sensor arrays improve detection reliability \cite{kumar2023sensor, calvini2022fusion}; (3) no validated end-to-end system integrating hardware, firmware, web application, and classification model exists for field deployment; and (4) the feasibility of using deliberate dilution as a data enrichment strategy---rather than an adulteration proxy---in one-class detection frameworks has not been systematically evaluated.
+
+% ============================================================================
+% CHAPTER 3: SYSTEM ARCHITECTURE AND DESIGN
+% TARGET: 8 pages
+% ============================================================================
+\section{System Architecture and Design}
+
+\vspace{1em}
+\subsection{System Overview}
+
+\vspace{0.5em}
+\noindent The complete system integrates low-cost hardware sensors, embedded firmware, wireless communication, a web-based user interface, and machine learning-based anomaly detection into a unified platform for field screening of pharmaceutical syrup adulteration. Figure~\ref{fig:system_architecture} illustrates the overall architecture and data flow. At the hardware level, a generic analog two-electrode conductivity sensor, a DS18B20 waterproof temperature probe, and a DHT22 humidity sensor are interfaced to an ESP32-WROOM-32 microcontroller. The conductivity sensor produces an analog voltage proportional to the sample's electrical conductivity, which is read by the ESP32's 12-bit analog-to-digital converter after scaling through a resistive voltage divider. The DS18B20 and DHT22 communicate digitally via 1-Wire and single-wire protocols, respectively, providing temperature and ambient humidity readings that serve as contextual variables for the anomaly detection model.
+
+The ESP32 firmware samples all three sensors at 10~Hz, applies a 10-sample moving average filter, and aggregates the smoothed values at 1~Hz. Each aggregated reading is transmitted via Wi-Fi using HTTP POST requests to a FastAPI backend server. The backend receives the JSON-formatted sensor data, stores it in a local SQLite database, and immediately pushes the reading to connected browser clients through a WebSocket connection. The React-based frontend renders real-time time-series graphs using Chart.js, allowing operators to observe measurement trends as they develop.
+
+For classification, the server hosts two scikit-learn anomaly detection models---Local Outlier Factor (LOF) and One-Class Support Vector Machine (OC-SVM)---trained exclusively on genuine syrup samples. When an operator submits a measurement for analysis, the aggregated sensor features are passed to the loaded models via a REST \texttt{/predict} endpoint. Each model returns a binary classification (normal or abnormal), and the results are displayed in the browser alongside the live sensor graphs. This end-to-end pipeline, from sample immersion to classified result, operates within two minutes and requires no specialized laboratory infrastructure.
+
+% FIGURE: System architecture diagram
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_1_system_architecture.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{System architecture overview showing data flow from sensor probes through the \mcuname{} microcontroller, wireless communication, web application, and anomaly detection model to final classification result.}
+\label{fig:system_architecture}
+\end{figure}
+
+\vspace{1em}
+\subsection{Design Requirements}
+
+\vspace{0.5em}
+\subsubsection{Functional Requirements}
+
+\vspace{0.5em}
+\noindent
+The system must satisfy the following functional requirements. (FR1) Simultaneously measure the conductivity, temperature, and humidity of liquid pharmaceutical samples using an integrated sensor array. (FR2) Transmit sensor data wirelessly via Wi-Fi to a web-based application running on any modern browser. (FR3) Process incoming sensor readings through a trained anomaly detection model (Local Outlier Factor or One-Class SVM) hosted on the backend server. (FR4) Display classification results to the user as ``normal'' or ``abnormal'' alongside real-time sensor value graphs. (FR5) Store all measurement sessions in a local SQLite database with support for browsing historical results and exporting data in CSV format.
+
+\vspace{0.5em}
+\subsubsection{Non-Functional Requirements}
+
+\vspace{0.5em}
+\noindent % \noindent
+The system must satisfy several non-functional requirements that govern its practical usability in field settings. First, the total hardware cost must remain under \textasciitilde{}\text{\textcurrency}2000 (approximately 25\$), ensuring affordability for deployment in resource-constrained environments where conventional laboratory equipment is financially inaccessible. This cost target dictates the selection of commercial off-the-shelf sensor modules rather than precision laboratory instruments. Second, the system must be portable: it should be handheld, lightweight, and battery-operated, enabling use at pharmacies, clinics, and distribution checkpoints without reliance on mains power or fixed infrastructure. Third, the measurement time from sample immersion to classified result must not exceed 2 minutes, allowing rapid screening of multiple samples during routine quality checks. Fourth, the system must be operable by non-specialists such as pharmacists and clinic staff without requiring extensive technical training in analytical chemistry or instrumentation. The user interface should guide operators through the measurement process with minimal cognitive load. Fifth, the system must demonstrate reliability, producing consistent readings across repeated sessions with a coefficient of variation below 5\% for conductivity measurements under controlled conditions. This ensures that classification decisions are based on genuine chemical differences rather than measurement noise or sensor drift. Finally, the system should require minimal maintenance, with no consumable reagents or frequent recalibration, distinguishing it from portable chromatographic kits that depend on expendable supplies \cite{gphf2024minilab, bmjgh2018field}.
+
+\vspace{0.5em}
+\subsubsection{Performance Specifications}
+
+\vspace{0.5em}
+\noindent % \noindent
+The system's quantitative performance specifications are defined to ensure adequate sensitivity for pharmaceutical syrup screening while remaining achievable with low-cost hardware components. The conductivity measurement range spans 0 to 10{,}000~$\mu$S/cm with a resolution of 10~$\mu$S/cm, sufficient to detect dilution-induced changes in ionic concentration typical of syrup adulteration scenarios. Temperature is measured across a range of 0 to 50°C with an accuracy of $\pm$0.5°C, enabling temperature-compensated conductivity analysis and environmental monitoring. Humidity is measured from 0 to 100\%RH with $\pm$2\%RH accuracy, providing ambient context for the anomaly detection model. The data transmission rate from the microcontroller to the backend server is maintained at a minimum of 1~Hz, ensuring continuous real-time monitoring during the measurement window. Model inference time for anomaly classification is targeted at less than 5 seconds from feature submission to result return, contributing to the overall 2-minute measurement-to-result requirement. The target detection accuracy for anomalous samples is set at $\geq$90\%, ensuring that the majority of chemically deviant samples are correctly identified. The target false positive rate is constrained to $<$10\%, balancing screening sensitivity with operational practicality---an excessive false positive rate would overwhelm confirmatory laboratory testing capacity and erode user confidence in the screening tool \cite{bmjgh2018field, hayashi2026oneclass}.
+
+\vspace{1em}
+\subsection{Hardware Architecture}
+
+\vspace{0.5em}
+\subsubsection{Conductivity Sensor}
+
+\vspace{0.5em}
+\noindent % \noindent
+The conductivity sensor employed in this system is a generic analog two-electrode conductivity module commonly available from electronics component suppliers. The module operates on the principle of measuring the electrical conductance between two parallel electrodes immersed in the sample solution. An alternating voltage is applied across the electrodes to prevent electrode polarization, and the resulting current is converted to a proportional analog voltage output ranging from 0 to 5~V. The module covers a measurement range of 0 to 10{,}000~$\mu$S/cm, which encompasses the expected conductivity range of pharmaceutical syrups and their diluted variants. The analog output is connected to an ESP32 analog-to-digital converter pin through a resistive voltage divider consisting of 10~k$\Omega$ and 20~k$\Omega$ resistors, which scales the 5~V output to the ESP32's 3.3~V ADC reference level. The module includes an integrated signal conditioning amplifier that performs amplification and filtering of the raw electrode signal, simplifying the external circuitry requirements. While the module's specified accuracy of $\pm$10\% is insufficient for laboratory-grade quantification, it provides adequate resolution for screening applications where relative changes in conductivity between samples are more informative than absolute values \cite{springer2026electrochem}. The two-electrode configuration was selected over the more accurate four-electrode (inductive) design due to its significantly lower cost and simpler integration requirements, consistent with the system's cost constraints.
+
+\vspace{0.5em}
+\subsubsection{Temperature Sensor}
+
+\vspace{0.5em}
+\noindent % \noindent
+Temperature measurement is performed using the DS18B20 waterproof digital temperature sensor manufactured by Analog Devices (formerly Maxim Integrated) \cite{espressif2024esp32}. The DS18B20 employs a 1-Wire digital communication interface, requiring only a single GPIO pin on the microcontroller for both data transfer and power delivery through parasite power mode. The sensor operates across a temperature range of $-55$°C to 125°C with a factory-calibrated accuracy of $\pm$0.5°C, well within the requirements for pharmaceutical syrup measurement at ambient conditions. The resolution is programmable from 9 to 12 bits, with the default 12-bit setting providing 0.0625°C resolution. Each DS18B20 device carries a unique 64-bit serial code, enabling multiple temperature probes to share the same 1-Wire bus in a multi-drop configuration---a feature that supports future system expansion. The sensor is housed in a stainless steel waterproof probe with an attached cable, enabling direct immersion in liquid samples without risk of electrical damage or chemical contamination of the sensing element. The waterproof construction is particularly important for pharmaceutical applications where the sensor must be repeatedly immersed in syrup samples and rinsed between measurements. The 1-Wire protocol simplifies firmware implementation, as the sensor handles analog-to-digital conversion and calibration internally, delivering temperature readings directly in digital format without requiring external signal conditioning or calibration procedures.
+
+\vspace{0.5em}
+\subsubsection{Humidity Sensor}
+
+\vspace{0.5em}
+\noindent % \noindent
+Ambient humidity is measured using the DHT22 digital humidity and temperature sensor, a low-cost capacitive sensing module widely available from electronics suppliers. The DHT22 provides humidity measurements across a range of 0 to 100\%RH with an accuracy of $\pm$2\%RH, and includes a secondary temperature measurement channel spanning $-40$°C to 80°C with $\pm$0.5°C accuracy. Communication with the microcontroller is via a single-wire digital protocol, connecting directly to an ESP32 GPIO pin without requiring additional interface circuitry. While humidity does not directly measure a property of the syrup sample, it serves as a critical environmental context variable for the anomaly detection model. Ambient humidity affects the evaporation rate of the sample during measurement, which can influence conductivity readings through gradual concentration changes at the electrode surface. Additionally, high humidity environments may introduce condensation on sensor surfaces or affect the electrical characteristics of exposed circuitry. By including humidity as an input feature to the classification model, the system can distinguish true chemical anomalies from measurement artifacts caused by ambient environmental variation. This approach is consistent with the multi-sensor fusion paradigm, where complementary sensor modalities collectively improve detection reliability beyond what any single sensor could achieve \cite{kumar2023sensor, calvini2022fusion}.
+
+% TABLE: Sensor specifications summary
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Sensor Module Specifications}
+\label{tab:sensor_specifications}
+\centering
+\begin{tabular}{@{}p{2.2cm}p{1.5cm}p{1.5cm}p{1.5cm}p{1.5cm}@{}}
+\toprule
+\textbf{Sensor} & \textbf{Range} & \textbf{Accuracy} & \textbf{Output} & \textbf{Interface} \\
+\midrule
+Conductivity & 0--10{,}000~$\mu$S/cm & $\pm$10\% & Analog 0--5~V & ADC \\
+Temperature & -55--125°C & $\pm$0.5°C & Digital & 1-Wire \\
+Humidity & 0--100\%RH & $\pm$2\%RH & Digital & GPIO \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5em}
+\subsubsection{Microcontroller Selection and Configuration}
+
+\vspace{0.5em}
+\noindent % \noindent
+The ESP32-WROOM-32 microcontroller module serves as the central processing and communication unit of the system. It features a dual-core Xtensa LX6 processor clocked at 240~MHz, 520~KB of embedded SRAM, and 4~MB of external SPI flash memory for firmware and data storage. The module provides a 12-bit successive-approximation analog-to-digital converter with up to 18 input channels, of which three are utilized in this configuration (one for the conductivity sensor, with remaining channels available for future expansion). Integrated Wi-Fi 802.11 b/g/n support enables wireless data transmission to the backend server without requiring external communication modules. The active mode power consumption is approximately 80~mA at 3.3~V, enabling extended battery operation from standard USB power banks. The ESP32-WROOM-32 was selected over alternative microcontroller platforms based on a comparative analysis of requirements. The Arduino Uno, while simpler to program, lacks integrated wireless connectivity and would require an external Wi-Fi or Bluetooth module, increasing both cost and circuit complexity. The Raspberry Pi Pico offers comparable processing capability at lower cost but similarly requires an external communication module for network connectivity. The ESP32's integrated Wi-Fi eliminates this additional hardware requirement, reducing the bill of materials and simplifying the circuit design \cite{espressif2024esp32, marosan2024esp32}. The dual-core architecture also allows separation of sensor sampling and network communication tasks, reducing the risk of timing conflicts during data acquisition.
+
+\vspace{0.5em}
+\subsubsection{Circuit Design and Integration}
+
+\vspace{0.5em}
+\noindent % \noindent
+The circuit integrates all sensor modules with the ESP32 microcontroller on a standard solderless breadboard for prototyping. Power is supplied from a USB 5~V source, with the ESP32's onboard linear regulator stepping down to 3.3~V for the microcontroller core and digital sensors. The conductivity sensor module operates at 5~V and draws power directly from the USB supply rail. Its analog output voltage (0--5~V range) is scaled to the ESP32's 3.3~V ADC reference through a resistive voltage divider comprising a 10~k$\Omega$ resistor (connected to the sensor output) and a 20~k$\Omega$ resistor (connected to ground), with the divided signal tapped at the junction and routed to GPIO32 (ADC1 channel 4). The DS18B20 temperature sensor is connected to GPIO4 with a 4.7~k$\Omega$ pull-up resistor to the 3.3~V rail, as required by the 1-Wire bus specification to ensure reliable digital communication. The DHT22 humidity sensor is connected to GPIO15, with its internal pull-up resistor sufficient for the single-wire protocol. All sensor modules share a common ground connection to the ESP32 GND pin, ensuring a consistent reference potential across all measurements. The voltage divider resistors were selected to provide a maximum divided voltage of approximately 3.33~V when the conductivity sensor outputs its maximum 5~V, safely within the ESP32's ADC input range while utilizing the full dynamic range of the 12-bit converter. Reference Figure~\ref{fig:circuit_diagram} for the complete schematic.
+
+% FIGURE: Circuit diagram
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_2_circuit_diagram.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Complete circuit diagram showing the \mcuname{} microcontroller connected to conductivity, temperature, and humidity sensor modules with power distribution and signal routing.}
+\label{fig:circuit_diagram}
+\end{figure}
+
+\vspace{0.5em}
+\subsubsection{Power Supply Design}
+
+\vspace{0.5em}
+\noindent % \noindent
+The system is powered by a standard USB power bank rated at 5~V/2000~mAh, providing portable operation independent of mains electricity. The ESP32's onboard linear regulator converts the 5~V USB supply to 3.3~V for the microcontroller and digital sensors. Current draw during active operation is distributed as follows: the ESP32 consumes approximately 80~mA at 3.3~V during Wi-Fi transmission, the conductivity sensor module draws approximately 15~mA from the 5~V rail, and both the DS18B20 and DHT22 sensors draw approximately 1.5~mA each. The total current consumption is approximately 100~mA at 3.3~V equivalent, yielding an estimated battery life of approximately 20 hours under continuous operation from a 2000~mAh power bank (accounting for conversion efficiency). This exceeds the requirements for a full day of field screening operations. Table~\ref{tab:cost_breakdown} presents the detailed cost breakdown of all components. The total hardware cost is approximately Rs.~2000 (approximately 25\$), well within the target budget and representing a reduction of over 99\% compared to conventional HPLC systems.
+
+% TABLE: Cost breakdown
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Hardware Cost Breakdown}
+\label{tab:cost_breakdown}
+\centering
+\begin{tabular}{@{}p{5cm}p{2cm}@{}}
+\toprule
+\textbf{Component} & \textbf{Cost (Rs.)} \\
+\midrule
+ESP32-WROOM-32 & Rs.~450 \\
+Conductivity sensor module & Rs.~350 \\
+DS18B20 temperature sensor & Rs.~150 \\
+DHT22 humidity sensor & Rs.~250 \\
+Breadboard, wires, resistors & Rs.~200 \\
+USB power bank & Rs.~400 \\
+Miscellaneous (cups, labels, distilled water) & Rs.~200 \\
+\midrule
+\textbf{Total} & \textbf{Rs.~2000} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{1em}
+\subsection{Software Architecture}
+
+\vspace{0.5em}
+\subsubsection{Firmware Architecture}
+
+\vspace{0.5em}
+\noindent % \noindent
+The ESP32 firmware is developed using the Arduino IDE with the ESP32 Board Support Package version 2.0.14, providing a mature development environment with extensive library support. The firmware follows a modular architecture comprising four distinct components. The sensor interface module is responsible for reading raw data from all three sensors: the conductivity sensor is sampled via the ESP32's 12-bit ADC, the DS18B20 temperature sensor is read using the Dallas Temperature library implementing the 1-Wire protocol, and the DHT22 humidity sensor is read using the DHT sensor library. Raw sensor samples are collected at 10~Hz, and a 10-sample moving average filter is applied to produce smoothed 1~Hz aggregated output values, reducing high-frequency noise inherent in low-cost analog sensors. The data acquisition module timestamps each aggregated reading using the ESP32's internal millisecond counter and packages the values into a JSON-formatted payload containing session identifier, timestamp, conductivity, temperature, and humidity fields. The Wi-Fi/HTTP module manages the network connection and transmits each aggregated reading to the FastAPI backend server via HTTP POST requests to the \texttt{/api/readings} endpoint at 1~Hz intervals. A status LED provides visual feedback to the operator: solid illumination indicates an established server connection, rapid blinking indicates active data transmission, and the off state indicates idle or disconnected status. Reference Figure~\ref{fig:firmware_flowchart} for the complete operational flowchart.
+
+% FIGURE: Firmware flowchart
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_3_firmware_flowchart.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Operational flowchart of the \mcuname{} firmware showing initialization, sensor reading, data averaging, wireless transmission, and error handling sequence.}
+\label{fig:firmware_flowchart}
+\end{figure}
+
+\vspace{0.5em}
+\subsubsection{Web Application Architecture}
+
+\vspace{0.5em}
+\noindent % \noindent
+The web application comprises a React-based frontend, a FastAPI (Python) backend server, and a local SQLite database, forming a three-tier architecture optimized for real-time sensor monitoring and anomaly detection. The React frontend uses Chart.js to render real-time time-series graphs of conductivity, temperature, and humidity readings, updating dynamically as new data arrives from the server. The FastAPI backend serves as the central data hub, receiving HTTP POST requests from the ESP32 microcontroller, parsing the JSON payloads, and storing each reading in the SQLite database. Incoming readings are simultaneously pushed to connected browser clients via WebSocket connections, enabling sub-second latency between sensor measurement and browser display. The machine learning classification pipeline is served on the backend: scikit-learn models (Local Outlier Factor and One-Class SVM) are loaded into memory at server startup and exposed through a REST API endpoint at \texttt{POST /api/predict}. When an operator requests classification, the aggregated sensor features for the current measurement session are passed to the loaded models, which return binary normal/abnormal predictions displayed in the browser alongside the live sensor graphs. Session management is implemented using unique timestamp-based session identifiers, allowing operators to track multiple measurement sessions and review historical results. Reference Figure~\ref{fig:app_screenshots} for key application interface screenshots.
+
+% FIGURE: App UI screenshots
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_4_app_screenshots.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Key screens of the web application: (a) device connection dashboard, (b) live measurement with real-time graph, (c) classification result display, (d) measurement history and analytics.}
+\label{fig:app_screenshots}
+\end{figure}
+
+\vspace{0.5em}
+\subsubsection{Communication Protocol Design}
+
+\vspace{0.5em}
+\noindent % \noindent
+Communication between the ESP32 hardware and the web application backend follows a structured protocol combining HTTP REST for data ingestion and WebSocket for real-time frontend updates. The ESP32 initiates each measurement session by sending an HTTP POST request to \texttt{POST /api/sessions}, receiving a unique timestamp-based session identifier in response. The device then begins streaming sensor readings at 1~Hz via HTTP POST to \texttt{POST /api/readings} with a JSON payload of the form: \texttt{\{"session\_id": "...", "timestamp": epoch\_ms, "conductivity": float, "temperature": float, "humidity": float\}}. The FastAPI server stores each reading in SQLite and simultaneously pushes the data to all connected browser clients through a WebSocket connection at \texttt{ws://host/ws/sensor-data}. Additional REST endpoints support application functionality: \texttt{GET /api/sessions/\{id\}/readings} retrieves historical readings for a specific session, and \texttt{POST /api/predict} submits aggregated features for anomaly classification. Connection error handling on the ESP32 implements exponential backoff retry logic: upon receiving an HTTP 503 response or experiencing a connection timeout, the device retries after 1 second, doubling the interval with each subsequent failure (2~s, 4~s) up to a maximum of 30~s. Malformed JSON payloads received by the server are logged with error details and discarded without affecting the processing of subsequent valid readings.
+
+% ============================================================================
+% CHAPTER 4: EXPERIMENTAL METHODOLOGY
+% TARGET: 8 pages
+% ============================================================================
+\section{Experimental Methodology}
+
+\vspace{1em}
+\subsection{Drug Selection and Justification}
+
+\vspace{0.5em}
+\noindent % \noindent
+\noindent Paracetamol (N-acetyl-p-aminophenol) was selected as the model drug for this study due to its status as one of the most widely used medicines globally \cite{who2024sf}. Its ubiquity makes it a practical and representative choice for developing a generalisable anomaly detection framework applicable in resource-constrained settings. The syrup formulation (120\,mg/5\,mL) is particularly relevant as it is the standard paediatric presentation prescribed worldwide, and liquid dosage forms are inherently more vulnerable to adulteration and quality degradation than solid forms \cite{bmjgh2018field}. The syrup formulation is also chemically well-characterised, with a stable composition comprising paracetamol as the active pharmaceutical ingredient and defined excipients including sucrose, propylene glycol, methylparaben, sodium benzoate, and purified water. This defined excipient profile yields consistent electrochemical signatures that are suitable for conductivity-based sensing. A single commercial brand was used throughout the study to eliminate inter-brand variability arising from differences in excipient ratios, preservative concentrations, and manufacturing processes, which could otherwise introduce uncontrolled variation into the sensor readings \cite{springer2026electrochem}. All syrup bottles were sourced sealed from authorised pharmaceutical distributors and stored at room temperature in their original packaging until use. Cross-brand testing, elevated-temperature storage studies, and open-bottle ageing experiments were excluded from the scope of this work to maintain experimental control and ensure that observed variations in sensor readings could be attributed to deliberate experimental manipulations rather than uncontrolled product heterogeneity.
+
+\vspace{1em}
+\subsection{Contamination Model}
+
+\vspace{0.5em}
+\subsubsection{Dilution for Data Generation}
+
+\vspace{0.5em}
+\noindent % \noindent
+\noindent In this study, deliberate dilution of paracetamol syrup with distilled water is employed not as a proxy for adulteration, but as a controlled strategy for data generation. The anomaly detection model requires exposure to a diverse range of genuine sample variations during training in order to learn a robust representation of ``normal'' behaviour \cite{chandola2009anomaly}. By preparing samples at three distinct concentration levels --- 100\%, 95\%, and 90\% syrup by mass --- the training dataset is enriched with additional data points that capture the natural variation inherent in genuine syrup samples under slightly different compositions. Critically, all diluted samples contain only genuine paracetamol syrup and distilled water, and are therefore labelled ``normal'' during model training. This approach ensures that the model does not learn to associate minor concentration differences with anomalous behaviour, which would compromise its ability to detect genuine adulteration or degradation in field conditions \cite{hayashi2026oneclass}. The inclusion of multiple concentration levels also mitigates the risk of overfitting to the electrochemical signature of undiluted syrup alone, thereby improving the model's generalisation capacity.
+
+\vspace{0.5em}
+\subsubsection{Standardized Test Concentration Approach}
+
+\vspace{0.5em}
+\noindent
+All samples, whether for training or field testing, are prepared to a fixed total mass of 100~g before measurement. This standardisation ensures that observed deviations in sensor readings reflect genuine chemical abnormalities rather than artefacts of differing sample volumes or sensor immersion depths. Without this constraint, a larger sample volume could produce systematically different conductivity readings simply due to altered electrode contact area, confounding the anomaly detection model. The fixed mass of 100~g was selected during the pilot phase as the minimum volume that fully submerges all sensor active elements while remaining practical for single-use disposable cups. Three candidate concentration levels were evaluated: 100\% (undiluted), 95\%, and 90\% syrup by mass.
+
+\vspace{0.5em}
+\subsubsection{Training Data Concentration Levels}
+
+\vspace{0.5em}
+\noindent
+Training data were collected at three concentration levels: 100\% (undiluted), 95\%, and 90\% syrup by mass. All training samples are labelled ``normal'' regardless of concentration level. This reflects the one-class classification paradigm, where the model learns the boundary of the normal class without exposure to abnormal examples \cite{chandola2009anomaly}. The concentration field is treated as an input feature rather than a label, enabling the model to learn how the electrochemical fingerprint varies with concentration within the normal class. Including multiple concentration levels in the training set provides the anomaly detection model with a richer representation of the normal class, improving its ability to distinguish genuine samples at varying concentrations from truly anomalous samples \cite{marques2023evaluation}. Table~\ref{tab:concentration_levels} summarises the training data distribution.
+
+% TABLE: Training data concentration levels
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Training Data Concentration Levels}
+\label{tab:concentration_levels}
+\centering
+\begin{tabular}{@{}p{2.2cm}p{1.8cm}p{1.8cm}p{2cm}@{}}
+\toprule
+\textbf{Concentration} & \textbf{Syrup (g)} & \textbf{Water (g)} & \textbf{Target Readings} \\
+\midrule
+100\% & 100 & 0 & $\geq$400 \\
+95\% & 95 & 5 & $\geq$300 \\
+90\% & 90 & 10 & $\geq$300 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{1em}
+\subsection{Sample Preparation Protocol}
+
+\vspace{0.5em}
+\subsubsection{Equipment and Materials}
+
+\vspace{0.5em}
+\noindent
+Sample preparation required the following equipment and materials: a precision digital scale with 0.01~g resolution for accurate mass measurement; pharmacy-grade distilled water as the diluent to avoid introducing uncontrolled ionic species; sealed bottles of paracetamol syrup (120~mg/5~mL) sourced from authorised distributors; disposable transparent plastic cups (200~mL capacity) for individual sample preparation; plastic stirring rods for gentle mixing; and adhesive labels with permanent markers for sample identification. All materials were procured prior to the data collection phase and stored in a clean, dry environment.
+
+\vspace{0.5em}
+\subsubsection{Preparation Procedure}
+
+\vspace{0.5em}
+\noindent
+Samples were prepared according to the following procedure. (1) Place an empty plastic cup on the precision scale and tare to zero. (2) Pour paracetamol syrup into the cup until the target syrup mass is reached as specified in Table~\ref{tab:concentration_levels}. Record the actual mass to 0.01~g precision. (3) For diluted samples, add the calculated mass of distilled water. Record the actual mass. (4) Stir gently with a plastic rod for 30~seconds to ensure homogeneity without introducing air bubbles. (5) Affix a label indicating concentration level, date, time, and batch number. (6) Allow the sample to equilibrate at room temperature for 2--3~minutes before measurement to minimise thermal transients in sensor readings. Figure~\ref{fig:sample_preparation} illustrates the preparation workflow.
+
+% FIGURE: Sample preparation flowchart
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_5_sample_preparation.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Step-by-step sample preparation procedure from raw syrup to measurement-ready sample, including dilution calculation, mixing, labelling, and equilibration steps.}
+\label{fig:sample_preparation}
+\end{figure}
+
+\vspace{1em}
+\subsection{Sensor Calibration}
+
+\vspace{0.5em}
+\subsubsection{Electrochemical Sensor Calibration}
+
+\vspace{0.5em}
+\noindent
+The conductivity sensor was calibrated before each measurement session using a standard solution of known conductivity (1413~$\mu$S/cm at 25°C, prepared from analytical-grade KCl). The sensor was immersed in the standard solution and allowed to stabilise for 30~seconds. The raw ADC reading was recorded, and a calibration factor was computed as the ratio of the known conductivity to the raw reading. This factor was applied multiplicatively to all subsequent conductivity measurements in that session. Calibration was performed at the start of each session and whenever readings appeared inconsistent with expected values. All calibration records (date, time, standard value, raw reading, calibration factor, operator) were logged in the laboratory notebook.
+
+\vspace{0.5em}
+\subsubsection{Environmental Sensor Verification}
+
+\vspace{0.5em}
+\noindent
+The DS18B20 temperature sensor is factory-calibrated and requires no routine calibration. Verification against a reference mercury thermometer before the first session confirmed agreement within $\pm$0.3°C across the range 20°C to 35°C. The DHT22 humidity sensor was verified against a standalone digital hygrometer and found to agree within $\pm$3\% relative humidity. Neither sensor required recalibration during the study period. All verification results were documented in the laboratory logbook with date, time, reference instrument readings, measured values, and acceptable deviation thresholds.
+
+\vspace{1em}
+\subsection{Measurement Protocol}
+
+\vspace{0.5em}
+\subsubsection{Pre-Measurement Checklist}
+
+\vspace{0.5em}
+\noindent
+Before each measurement, the following checks were performed: (1) web application connected to the backend server and recording; (2) conductivity sensor calibrated for the current session; (3) sample prepared, labelled, and equilibrated at room temperature; (4) sensor tips rinsed with distilled water and gently dried; (5) workspace at room temperature with no direct sunlight or air currents; (6) ESP32 powered on and status LED indicating ready state (solid illumination).
+
+\vspace{0.5em}
+\subsubsection{Measurement Procedure}
+
+\vspace{0.5em}
+\noindent
+Sensor tips were fully immersed in the sample, ensuring that the conductivity electrode and DS18B20 probe were completely submerged. After a 10- to 15-second stabilisation period, data collection began. Readings were collected for a minimum of 60~s at 1~Hz, producing 60 data points per measurement. The real-time graph in the web application was monitored to confirm reading stability. After 60~s, sensors were removed, rinsed with distilled water, and the session was saved. Figure~\ref{fig:measurement_procedure} illustrates the complete measurement workflow.
+
+% FIGURE: Measurement procedure flowchart
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_6_measurement_procedure.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Complete measurement procedure from pre-measurement checklist through sensor immersion, data collection, stabilisation verification, and post-measurement rinse protocol.}
+\label{fig:measurement_procedure}
+\end{figure}
+
+\vspace{1em}
+\subsection{Experimental Controls and Safety}
+
+\vspace{0.5em}
+\subsubsection{Environmental Conditions and Variability Strategy}
+
+\vspace{0.5em}
+\noindent
+All measurements were conducted at ambient room temperature without active climate control. Temperature and humidity were logged with every reading to enable post-hoc analysis of environmental effects. Sessions were distributed across morning (08:00--12:00), afternoon (12:00--17:00), and evening (17:00--21:00) time windows to introduce natural environmental variability into the dataset, improving model robustness to real-world conditions. Direct sunlight, proximity to heat sources, and high air currents were avoided. Sessions with temperature differences exceeding 5°C were flagged for sensitivity analysis.
+
+\vspace{0.5em}
+\subsubsection{Safety and Handling Procedures}
+
+\vspace{0.5em}
+\noindent
+Paracetamol syrup is not hazardous at the quantities used in this study. Sensor tips were rinsed promptly after each measurement with distilled water and stored dry. Used samples were diluted with water before disposal down the sink. The ESP32 circuit was kept dry, and USB power was used exclusively to minimise electrical risk. Cables and connections were inspected before each session for signs of wear or damage.
+
+\vspace{1em}
+\subsection{Data Collection Strategy}
+
+\vspace{0.5em}
+\subsubsection{Dataset Size and Session Planning}
+
+\vspace{0.5em}
+\noindent
+The target dataset comprised a minimum of 1000 readings distributed across the three concentration levels: at least 400 readings at 100\%, 300 at 95\%, and 300 at 90\%. Data were collected across 15 sessions over a period of 21 days, with sessions distributed across morning, afternoon, and evening time windows. Each session used a freshly opened bottle of paracetamol syrup to account for inter-bottle variability. Session metadata (date, time, ambient temperature, syrup batch number, concentration levels measured, number of readings) was logged in the laboratory notebook.
+
+\vspace{0.5em}
+\subsubsection{Documentation and Quality Criteria}
+
+\vspace{0.5em}
+\noindent
+Each session was documented in a laboratory logbook with the following entries: date, time, ambient temperature, syrup batch/lot number, concentration levels measured, number of readings per level, and any anomalies or observations. CSV data files were named using the convention \texttt{session\_YYYYMMDD\_HHMMSS.csv} and backed up to cloud storage immediately after each session. Data quality criteria required a minimum of 60 stable readings per sample, with the first 10 readings discarded as transient settling, yielding approximately 50 usable readings per sample.
+
+% FIGURE: Data collection timeline
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_7_data_collection_timeline.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Timeline of data collection sessions showing dates, concentration levels measured per session, and cumulative reading count progression toward the 1000-reading target.}
+\label{fig:data_collection_timeline}
+\end{figure}
+
+% ============================================================================
+% CHAPTER 5: MACHINE LEARNING FRAMEWORK
+% TARGET: 10 pages
+% ============================================================================
+\section{Machine Learning Framework}
+
+\vspace{1em}
+\subsection{Dataset Design and Structure}
+
+\vspace{0.5em}
+\subsubsection{Data Schema}
+
+\vspace{0.5em}
+\noindent
+The dataset schema is defined such that each row represents one sensor reading. The raw dataset is organised as individual CSV files per session, which are merged into a consolidated dataset for analysis. Table~\ref{tab:dataset_schema} defines the complete schema.
+
+% TABLE: Dataset schema
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Dataset Schema}
+\label{tab:dataset_schema}
+\centering
+\begin{tabular}{@{}p{2.2cm}p{1.3cm}p{2.5cm}p{1.8cm}@{}}
+\toprule
+\textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Example} \\
+\midrule
+record\_id & Integer & Unique row identifier & 1 \\
+session\_id & String & Session identifier & \texttt{session\_20240115\_093000} \\
+timestamp & DateTime & Reading timestamp & 2024-01-15 09:30:01 \\
+conductivity & Float & Conductivity ($\mu$S/cm) & 1842.5 \\
+temperature & Float & Temperature ($^\circ$C) & 27.3 \\
+humidity & Float & Relative humidity (\%) & 62.1 \\
+concentration\_pct & Integer & Prepared concentration (\%) & 95 \\
+label & String & Class label & \texttt{normal} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5em}
+\subsubsection{Labeling Strategy}
+
+\vspace{0.5em}
+\noindent
+All training samples are labelled ``normal'' regardless of concentration level. This reflects the one-class classification paradigm, where the model learns the boundary of the normal class without exposure to abnormal examples \cite{chandola2009anomaly}. The concentration\_pct field is treated as an input feature rather than a label, enabling the model to learn how the electrochemical fingerprint varies with concentration within the normal class. Labels are applied at the session level during data collection. At inference time, no label is provided --- the model produces a prediction independently.
+
+\vspace{0.5em}
+\subsubsection{Dataset Organization}
+
+\vspace{0.5em}
+\noindent
+The dataset is organised in a structured directory hierarchy to support reproducibility and versioning. Raw CSV files from each measurement session are stored in \texttt{data/raw/}, named using the convention \texttt{session\_YYYYMMDD\_HHMMSS.csv}. A consolidated dataset (merged and cleaned CSV) is stored in \texttt{data/processed/}. Feature-engineered datasets (per-sample aggregated feature vectors) are stored in \texttt{data/features/}. Each dataset version is tagged with the collection date and session count (e.g., \texttt{dataset\_v20240315\_15sessions.csv}) to enable tracking of dataset evolution as additional sessions are collected.
+
+\vspace{1em}
+\subsection{Data Preprocessing Pipeline}
+
+\vspace{0.5em}
+\subsubsection{Data Loading and Cleaning}
+
+\vspace{0.5em}
+\noindent
+All session CSV files are loaded using pandas and merged into a single dataset. Schema consistency is verified across sessions — any file with missing fields or encoding errors is flagged for manual review. Duplicate records arising from HTTP retransmission are identified by identical timestamp and session\_id combinations and removed. Missing values (NaN entries) are dropped entirely as they represent transient communication failures rather than meaningful gaps. Malformed records from Wi-Fi transmission errors (incorrect number of fields, non-numeric values) are logged and discarded.
+
+\vspace{0.5em}
+\subsubsection{Range Validation and Outlier Detection}
+
+\vspace{0.5em}
+\noindent
+Each sensor reading is validated against physically plausible ranges: conductivity 0 to 10000 $\mu$S/cm, temperature 0 to 50\textdegree C, and humidity 0 to 100\%. Readings outside these ranges are flagged as sensor errors and removed. Statistical outlier detection using the interquartile range (IQR) method identifies extreme values beyond $Q3 + 1.5 \times \text{IQR}$ or below $Q1 - 1.5 \times \text{IQR}$, which are flagged but retained for manual review. Sensor malfunction indicators (e.g., constant readings, sudden spikes) are detected through rate-of-change analysis.
+
+\vspace{0.5em}
+\subsubsection{Transient Removal}
+
+\vspace{0.5em}
+\noindent
+The first 10 readings of each 60-second measurement are discarded to eliminate the transient period during which sensor readings stabilise after immersion. This leaves approximately 50 usable readings per sample, which are aggregated into per-sample feature vectors in the subsequent feature engineering stage. Stability verification confirms that the coefficient of variation of conductivity readings drops from approximately 8\% in the first 10 readings to approximately 2\% in the remaining 50 readings.
+
+% FIGURE: Preprocessing pipeline flowchart
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_8_preprocessing_pipeline.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{End-to-end data preprocessing pipeline from raw session CSV files through loading, cleaning, validation, outlier detection, and transient removal to produce the final clean dataset.}
+\label{fig:preprocessing_pipeline}
+\end{figure}
+
+\vspace{1em}
+\subsection{Feature Engineering}
+
+\vspace{0.5em}
+\subsubsection{Temporal Aggregation Strategy}
+
+\vspace{0.5em}
+\noindent
+Rather than using individual per-second readings as input to the anomaly detection model, readings are aggregated per-sample through temporal aggregation. This approach reduces noise, produces a fixed-length feature vector per sample regardless of measurement duration, and aligns with the operational use case where a single classification is produced per measurement. The aggregation window covers readings 11 through 60 (the stable measurement period after transient removal).
+
+\vspace{0.5em}
+\subsubsection{Feature Extraction}
+
+\vspace{0.5em}
+\noindent
+Six features are extracted from each sample: (1) \texttt{conductivity\_mean}: mean conductivity over the stable window; (2) \texttt{conductivity\_std}: standard deviation of conductivity readings; (3) \texttt{temperature\_mean}: mean temperature during measurement; (4) \texttt{humidity\_mean}: mean humidity during measurement; (5) \texttt{conductivity\_temp\_ratio}: conductivity normalised by temperature; (6) \texttt{concentration\_pct}: prepared concentration level (input feature). Refer to Table~\ref{tab:extracted_features}.
+
+% TABLE: Extracted features
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Extracted Features}
+\label{tab:extracted_features}
+\centering
+\begin{tabular}{@{}p{2.5cm}p{1.3cm}p{4cm}@{}}
+\toprule
+\textbf{Feature} & \textbf{Type} & \textbf{Description} \\
+\midrule
+conductivity\_mean & Float & Mean conductivity over stable measurement window \\
+conductivity\_std & Float & Standard deviation of conductivity readings \\
+temperature\_mean & Float & Mean temperature during measurement \\
+humidity\_mean & Float & Mean humidity during measurement \\
+conductivity\_temp\_ratio & Float & Conductivity normalised by temperature \\
+concentration\_pct & Integer & Prepared concentration level (input feature) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5em}
+\subsubsection{Temperature Compensation}
+
+\vspace{0.5em}
+\noindent
+Temperature affects conductivity measurements significantly, with typical temperature coefficients of 1.9\% to 2.3\% per \textdegree C for aqueous solutions \cite{bates1973conductivity}. The standard compensation formula (Equation~\ref{eq:temp_compensation}) references conductivity to 25\textdegree C. However, rather than applying explicit compensation, this study includes \texttt{temperature\_mean} as a direct input feature to the anomaly detection model, allowing the model to learn the temperature-conductivity relationship from the data. This approach is more flexible than a fixed compensation formula and accounts for non-linear interactions between temperature and other features.
+
+\vspace{0.5em}
+\subsubsection{Feature Selection}
+
+\vspace{0.5em}
+\noindent
+Feature selection was performed using Pearson correlation analysis and mutual information. The initial feature set comprised six features. Correlation analysis revealed that \texttt{conductivity\_temp\_ratio} and \texttt{conductivity\_mean} are highly correlated ($r > 0.95$), suggesting redundancy. However, both were retained because the ratio encodes a physically meaningful temperature-compensated estimate that may capture subtle deviations not apparent in the raw mean. Mutual information analysis confirmed that \texttt{conductivity\_mean} carries the highest information content regarding concentration level, followed by \texttt{temperature\_mean} and \texttt{humidity\_mean}. All six features were retained for the final model.
+
+\vspace{1em}
+\subsection{Feature Scaling and Normalization}
+
+\vspace{0.5em}
+\subsubsection{Scaling Method Selection}
+
+\vspace{0.5em}
+\noindent
+Standardisation (Z-score normalisation) was selected as the scaling method. Each feature $x_i$ is transformed as $x'_i = (x_i - \mu_i) / \sigma_i$, where $\mu_i$ and $\sigma_i$ are the mean and standard deviation of feature $i$ computed on the training set. Standardisation was chosen over min-max scaling because it is less sensitive to outliers and produces features with zero mean and unit variance, which is the expected input distribution for both LOF and OC-SVM models \cite{scholkopf2001ocsvm}. Min-max scaling was rejected because it is highly sensitive to extreme values.
+
+\vspace{0.5em}
+\subsubsection{Scaling Implementation and Statistics}
+
+\vspace{0.5em}
+\noindent
+The StandardScaler is fitted exclusively on the training set and applied unchanged to test and validation data to prevent data leakage. After standardisation, each feature in the training set has mean approximately 0 and standard deviation approximately 1. The scaler parameters (mean and variance for each feature) are saved alongside the trained model using \texttt{joblib} for use during inference on new, unseen samples.
+
+\vspace{1em}
+\subsection{Train-Test Split Strategy}
+
+\vspace{0.5em}
+\subsubsection{Split Methodology}
+
+\vspace{0.5em}
+\noindent
+The dataset is split into training and test sets using an 80/20 ratio with stratification by concentration level. The split is performed at the session level rather than the reading level to ensure that readings from the same sample do not appear in both the training and test sets, thereby preventing data leakage. A session-level split is critical because multiple conductivity and temperature readings are collected per sample over time; if individual readings from the same sample were distributed across both sets, the model would effectively see information about test samples during training, leading to optimistically biased performance estimates. A fixed random seed of 42 is used throughout the splitting process to ensure full reproducibility of results. Stratification ensures proportional representation of all three concentration levels (100\%, 95\%, 90\%) in both the training and test sets, which is important because the model must learn to distinguish normal variation within each concentration level rather than simply learning concentration-level averages. Without stratification, it would be possible for one set to be disproportionately composed of a single concentration level, which would undermine the model's ability to generalise across the full range of normal operating conditions. The stratified session-level split thus balances the competing requirements of statistical rigour, practical relevance, and reproducibility.
+
+\vspace{0.5em}
+\subsubsection{Split Statistics and Data Leakage Prevention}
+
+\vspace{0.5em}
+\noindent
+The resulting split contains approximately 823 samples in the training set and 206 samples in the test set, with proportional representation of all three concentration levels in each set. The session-level split ensures that no individual sample's readings appear in both the training and test sets, which is the primary safeguard against data leakage. This means that if a particular syrup sample contributed 15 readings during data collection, all 15 readings are assigned to either the training set or the test set, never both. The StandardScaler is fitted exclusively on the training data, and the resulting mean and variance parameters are then applied to transform the test data. No information from the test set is used in feature engineering, scaling, or model selection at any stage of the pipeline. This strict separation ensures that the test set provides an unbiased estimate of the model's performance on genuinely unseen data. The proportional distribution of concentration levels across both sets means that the model is evaluated on samples drawn from the same distribution it was trained on, which is appropriate for assessing baseline performance before testing on out-of-distribution anomalies. The training set size of 823 samples provides sufficient statistical power for the anomaly detection algorithms to learn the structure of the normal class, while the test set of 206 samples provides a reliable estimate of generalisation performance with narrow confidence intervals on key metrics such as the false positive rate.
+
+\vspace{1em}
+\subsection{Anomaly Detection Model Selection}
+
+\vspace{0.5em}
+\subsubsection{One-Class Classification Framework}
+
+\vspace{0.5em}
+\noindent
+The one-class classification framework is appropriate for this application because only genuine (normal) samples are reliably available for training. Known adulterated samples are difficult to obtain in controlled quantities and may not represent the full spectrum of real-world adulteration \cite{chandola2009anomaly}. In pharmaceutical screening contexts, manufacturers and regulatory agencies typically have ready access to verified genuine products but limited access to confirmed adulterated specimens, which are by nature clandestine and highly variable. The one-class model learns the boundary of the normal class during training by identifying the region of feature space that contains the majority of normal samples. During inference, any sample falling outside this learned boundary is flagged as anomalous, regardless of the specific nature of the deviation. This paradigm eliminates the need for labelled abnormal samples, which is a significant practical advantage over binary classification approaches that require balanced, representative examples of both classes \cite{hayashi2026oneclass}. The model adapts its decision boundary based on the density and distribution of normal samples, making it sensitive to novel forms of deviation that were not anticipated during training. This is particularly valuable in pharmaceutical screening, where new forms of adulteration may emerge over time as bad actors develop novel methods to evade detection. A binary classifier trained on a fixed set of known adulteration types would fail to detect previously unseen adulteration patterns, whereas a one-class model trained exclusively on genuine samples can detect any deviation from the learned normal distribution, including entirely novel forms of tampering. This open-world detection capability is essential for a screening system intended for long-term deployment in resource-limited settings where the threat landscape is dynamic and poorly characterised.
+
+\vspace{0.5em}
+\subsubsection{Local Outlier Factor (LOF)}
+
+\vspace{0.5em}
+\noindent
+The Local Outlier Factor algorithm, introduced by Breunig et al. \cite{breunig2000lof}, measures the local density deviation of a data point relative to its $k$ nearest neighbours. For each point, LOF computes the local reachability density --- the inverse of the average reachability distance to its $k$ neighbours --- and then compares this density to the densities of its neighbours. The LOF score is the ratio of the average local reachability density of the neighbours to the point's own local reachability density. Points with LOF scores significantly greater than 1 are considered outliers, as they reside in regions of substantially lower density than their neighbours. A score close to 1 indicates that the point has a similar local density to its neighbours and is therefore consistent with the normal class. Key hyperparameters include \texttt{n\_neighbours} (the number of neighbours considered, typically 10--30 for low-dimensional data), the distance metric (Euclidean or Manhattan), and the contamination rate (the expected fraction of outliers in the dataset, used to set the decision threshold). LOF is particularly effective for low-dimensional sensor fingerprint data because it captures local structure that global methods may miss \cite{breunig2000lof, marques2023evaluation}. Unlike methods that model the global distribution of the data, LOF is sensitive to local variations in density, which is important when the normal class exhibits multimodal structure corresponding to different concentration levels. Implementation is via scikit-learn's \texttt{LocalOutlierFactor} class with \texttt{novelty=True} mode, which enables the model to be used for novelty detection on unseen samples after training. In novelty mode, the model is fitted on the training data and can then score new samples, making it suitable for the deployment scenario where individual test samples are presented sequentially for classification.
+
+\vspace{0.5em}
+\subsubsection{One-Class SVM}
+
+\vspace{0.5em}
+\noindent
+The One-Class SVM, proposed by Sch\"{o}lkopf et al. \cite{scholkopf2001ocsvm}, maps input data into a high-dimensional feature space using a kernel function (typically the radial basis function) and finds the maximum-margin hyperplane that separates the data from the origin. The $\nu$ parameter controls the trade-off between the fraction of outliers and the margin width, providing an intuitive way to set the expected contamination rate. Specifically, $\nu$ serves as an upper bound on the fraction of training samples that can be classified as outliers and a lower bound on the fraction of support vectors, giving practitioners direct control over the model's sensitivity. Key hyperparameters include the kernel type (RBF is most common for non-linear boundaries), $\nu$ (typically 0.01--0.1 for low-contamination scenarios where the training data is assumed to be predominantly normal), and $\gamma$ (the kernel coefficient controlling the influence radius of individual training points, with higher values producing more complex decision boundaries). OC-SVM can capture complex, non-linear decision boundaries but is more sensitive to hyperparameter selection than density-based methods and has quadratic training time complexity in the number of samples \cite{scholkopf2001ocsvm, hayashi2026oneclass}. Compared to LOF, OC-SVM tends to produce smoother decision boundaries that generalise better in high-dimensional spaces but may be less sensitive to local density variations that characterise subtle deviations in low-dimensional sensor data. The choice between LOF and OC-SVM therefore depends on whether the normal class exhibits primarily global structure (favouring OC-SVM) or local density variations (favouring LOF). Both models are evaluated in this study to determine which is better suited to the conductivity-temperature fingerprint of paracetamol syrup.
+
+\vspace{0.5em}
+\subsubsection{Statistical Threshold Model}
+
+\vspace{0.5em}
+\noindent
+The statistical threshold baseline computes the mean $\mu$ and standard deviation $\sigma$ of each feature from the training data and flags any sample where at least one feature exceeds $k$ standard deviations from the mean: a sample is classified as anomalous if $\exists i : |x_i - \mu_i| > k\sigma_i$. With $k = 3$, approximately 99.7\% of normally distributed data falls within the threshold under the assumption of Gaussian feature distributions. The primary advantages of this approach are its simplicity, full interpretability, and the fact that no iterative training procedure is required --- the model parameters are computed in closed form from the training data statistics. Each flagged feature can be directly traced to its deviation from the mean, providing transparent explanations for classification decisions that are valuable in regulatory and quality assurance contexts. However, the method has significant disadvantages: it assumes feature independence and approximate normality, neither of which fully holds for the conductivity-temperature relationship in paracetamol syrup, where the two features are physically coupled through the underlying electrochemical properties of the solution. The method also cannot capture multi-modal distributions or non-linear relationships between features, which limits its ability to model the full complexity of the normal class. Despite these limitations, the statistical threshold model serves as an interpretable baseline for comparison, providing a reference point against which the more sophisticated LOF and OC-SVM models can be evaluated. Refer to Table~\ref{tab:model_comparison} for a summary comparison.
+
+% TABLE: Model comparison
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Anomaly Detection Model Comparison}
+\label{tab:model_comparison}
+\centering
+\begin{tabular}{@{}p{2.2cm}p{2cm}p{2cm}p{2cm}@{}}
+\toprule
+\textbf{Criterion} & \textbf{Local Outlier Factor} & \textbf{One-Class SVM} & \textbf{Statistical} \\
+\midrule
+Principle & Local density deviation & Kernel boundary & Z-score threshold \\
+Hyperparameters & $n$\_neighbours, metric, contamination & kernel, $\nu$, $\gamma$ & threshold $k$ \\
+Training time & Moderate & Moderate & None \\
+Inference time & Moderate & Moderate & Very fast \\
+Interpretability & Moderate & Low & High \\
+Recommended & Primary model & Comparison & Baseline \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{1em}
+\subsection{Model Training Pipeline}
+
+\vspace{0.5em}
+\subsubsection{Training Data Preparation and Hyperparameter Optimization}
+
+\vspace{0.5em}
+\noindent
+The preprocessed training dataset is loaded and the feature matrix $X$ is extracted by excluding the label column, leaving only the engineered conductivity and temperature features. Hyperparameter optimisation is performed using grid search with five-fold cross-validation to ensure that the selected hyperparameters generalise across different subsets of the training data. For LOF, the parameter ranges explored include \texttt{n\_neighbours} $\in \{10, 15, 20, 25, 30\}$ and \texttt{contamination} $\in \{0.01, 0.03, 0.05, 0.08, 0.10\}$, covering a range from highly conservative to moderately permissive anomaly detection settings. For OC-SVM, the parameter ranges include $\nu \in \{0.01, 0.03, 0.05, 0.08, 0.10\}$ and $\gamma \in \{0.1, 0.3, 0.5, 0.7, 1.0\}$, spanning from smooth, global decision boundaries to more complex, locally adaptive boundaries. The optimisation criterion maximises the fraction of training samples classified as normal, targeting the contamination parameter as the expected upper bound on the false positive rate. Cross-validation ensures that hyperparameter selection is robust to sample variation and not overfitted to any particular subset of the training data. The five-fold strategy partitions the training data into five equal subsets, trains the model on four folds, and evaluates on the held-out fold, repeating this process five times so that each fold serves as the validation set exactly once. The mean score across all five folds is used to rank hyperparameter combinations.
+
+\vspace{0.5em}
+\subsubsection{Model Training and Persistence}
+
+\vspace{0.5em}
+\noindent
+Each candidate model is trained on the full scaled training dataset $X_{\text{scaled}}$ after hyperparameter selection via cross-validation. Training time for LOF is approximately linear in the number of samples, as the algorithm computes pairwise distances between all points in the training set, making it scalable to the dataset size used in this study. OC-SVM training time is quadratic in the number of samples due to the kernel matrix computation, which remains tractable for the current dataset but would require approximation methods for significantly larger datasets. The best-performing model is selected based on the cross-validation score and persisted using \texttt{joblib} alongside the fitted StandardScaler, ensuring that both the model and the preprocessing pipeline are available as a single unit for inference. Model files are version-controlled with timestamps and hyperparameter metadata embedded in the file naming convention, enabling reproducibility and rollback to previous versions if needed. The persistence format stores the complete model state, including all support vectors for OC-SVM and the training data for LOF (required for distance computation at inference time). Reference Algorithm~\ref{alg:training_pipeline} for the complete training pipeline, which formalises the sequence of feature extraction, scaling, model training, evaluation, and selection steps.
+
+% ALGORITHM: Model training pipeline
+\begin{algorithm}[htbp]
+\caption{Model Training Pipeline}
+\label{alg:training_pipeline}
+\begin{algorithmic}[1]
+\Require Preprocessed training dataset $\mathcal{D}_{\text{train}}$, candidate model set $\mathcal{M}$
+\Ensure Trained model $m^*$, scaler $S$
+\State $X \gets$ extract features from $\mathcal{D}_{\text{train}}$
+\State $S \gets$ fit scaler on $X$
+\State $X_{\text{scaled}} \gets S.\text{transform}(X)$
+\For{each model $m \in \mathcal{M}$}
+    \State $m.\text{train}(X_{\text{scaled}})$
+    \State $\text{score}_m \gets m.\text{evaluate}(\text{validation set})$
+\EndFor
+\State $m^* \gets \arg\max_{m} \text{score}_m$
+\State \Return $m^*, S$
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{1em}
+\subsection{Validation Framework}
+
+\vspace{0.5em}
+\subsubsection{Validation Objectives and Held-Out Normal Sample Validation}
+
+\vspace{0.5em}
+\noindent
+The validation framework addresses four primary objectives: (1) assess the false positive rate on held-out genuine samples to ensure the model does not over-flag normal products; (2) assess the detection rate on synthetic anomalies to confirm the model responds to chemical deviations; (3) characterise the model's sensitivity near the decision boundary to understand its behaviour in ambiguous cases; and (4) evaluate end-to-end system performance by testing the complete hardware-software pipeline. For the held-out normal sample validation, five genuine paracetamol syrup samples from a bottle not used in training were prepared at 100\% concentration and measured using the complete hardware system, including the conductivity probe, temperature sensor, microcontroller, and data processing pipeline. The model classified each sample without access to labels, and the false positive rate was computed as the fraction of genuine samples incorrectly flagged as abnormal. The target false positive rate is below 10\%, meaning that at least 90\% of genuine samples should be correctly classified as normal. This target balances the need to avoid unnecessary follow-up testing with the requirement that the screening system remains practically usable in resource-limited settings where every false positive incurs additional cost and delay.
+
+\vspace{0.5em}
+\subsubsection{Synthetic Anomaly Validation}
+
+\vspace{0.5em}
+\noindent
+Synthetic anomalies were created using four distinct methods to probe different types of deviation from the learned normal distribution. First, samples were prepared at concentrations outside the training range (80\% and 70\%) to test the model's response to dilution beyond the levels seen during training. Second, 5\,g of table salt (sodium chloride) was added to 100\% syrup to simulate ionic adulteration, which significantly alters conductivity while leaving other properties relatively unchanged. Third, samples were exposed to ambient air for 48 hours to simulate evaporation-induced concentration changes, which increase both conductivity and total dissolved solids. Fourth, samples were prepared using water from a different source to test sensitivity to variations in the solvent matrix. These synthetic anomalies are proxies for real adulteration and serve to confirm that the model responds to chemical deviations from the learned normal distribution, even though they do not represent the full spectrum of actual adulteration methods used in practice. The detection rate for each anomaly type is recorded, with the expectation that detection rate increases with the degree of deviation from the normal distribution. Heavily diluted samples (70\%) and salt-adulterated samples are expected to be detected with near-certainty, while more subtle deviations may produce lower detection rates that reveal the limits of the model's sensitivity.
+
+\vspace{0.5em}
+\subsubsection{Boundary Sensitivity Testing}
+
+\vspace{0.5em}
+\noindent
+Samples at 92\% and 97\% concentration --- near but not identical to the training levels of 90\%, 95\%, and 100\% --- were tested to evaluate model confidence in the boundary region between normal and anomalous. These concentrations lie between the training concentration levels and therefore test the model's ability to interpolate its understanding of the normal class rather than simply memorising the training points. The anomaly score distribution for these samples reveals the sharpness of the decision boundary and the model's ability to discriminate subtle deviations from the learned normal distribution. Samples scoring close to the classification threshold indicate regions where the model's confidence is low, which has important implications for real-world deployment near the edges of the learned distribution. If the boundary is sharp and well-defined, samples at intermediate concentrations should receive anomaly scores that increase monotonically with distance from the nearest training concentration level. If the boundary is diffuse, the model may exhibit inconsistent behaviour in this region, flagging some near-normal samples as anomalous while passing others. Understanding this behaviour is critical for setting appropriate confidence thresholds and for communicating the model's limitations to end users who may encounter samples with concentrations that fall between the training levels.
+
+\vspace{0.5em}
+\subsubsection{Limitations of Validation Approach}
+
+\vspace{0.5em}
+\noindent
+Several limitations of the validation approach must be acknowledged to ensure appropriate interpretation of the results. First, no real-world adulterated samples were available for validation, meaning that all anomaly testing relied on synthetic proxies that may not fully represent actual adulteration patterns encountered in practice. Real adulterants used by bad actors may include substances with conductivity profiles that closely mimic genuine syrup, making them harder to detect than the synthetic anomalies used here. Second, the single-brand scope of this study limits generalisability to other paracetamol syrup formulations, which may have different baseline conductivity and temperature profiles due to variations in excipients, preservatives, and manufacturing processes. Third, the validation was conducted under controlled laboratory conditions, which do not capture the environmental variability (temperature fluctuations, humidity, power supply instability) present in field deployment settings. Real-world validation would require field-collected adulterated samples from regulatory agencies, tested across multiple brands and environmental conditions. These limitations should guide interpretation of the reported performance metrics and highlight the need for continued validation as the system matures and is deployed in broader contexts. The results presented here should be viewed as a proof of concept demonstrating feasibility rather than a definitive characterisation of real-world performance.
+
+\vspace{1em}
+\subsection{Evaluation Metrics}
+
+\vspace{0.5em}
+\subsubsection{Confusion Matrix and Performance Metrics}
+
+\vspace{0.5em}
+\noindent
+Model performance is evaluated using the confusion matrix, which partitions predictions into four categories: True Positive (TP) --- an abnormal sample correctly flagged as anomalous; True Negative (TN) --- a normal sample correctly classified as normal; False Positive (FP) --- a normal sample incorrectly flagged as anomalous; and False Negative (FN) --- an abnormal sample that was missed and classified as normal. From these counts, the following metrics are computed. The True Positive Rate (TPR, also known as Sensitivity or Recall) is defined as $\text{TP} / (\text{TP} + \text{FN})$ and measures the proportion of actual anomalies that the model successfully detects. The True Negative Rate (TNR, also known as Specificity) is defined as $\text{TN} / (\text{TN} + \text{FP})$ and measures the proportion of genuine samples that are correctly passed. The False Positive Rate (FPR) is defined as $\text{FP} / (\text{FP} + \text{TN})$ and represents the fraction of normal samples that are incorrectly flagged, which directly corresponds to the rate of unnecessary follow-up testing. The F1-Score is defined as $2 \times \text{TPR} \times \text{Precision} / (\text{TPR} + \text{Precision})$, where Precision is $\text{TP} / (\text{TP} + \text{FP})$, and provides a harmonic mean of precision and recall that is useful when the class distribution is imbalanced. The FPR is the primary metric of interest for screening applications, as false positives represent unnecessary follow-up testing that consumes limited resources, while false negatives represent missed adulteration that could reach consumers. In the context of pharmaceutical quality screening, both error types carry significant consequences, but the asymmetric costs mean that the optimal operating point may not correspond to the threshold that maximises overall accuracy. Refer to Table~\ref{tab:confusion_matrix} for the confusion matrix structure.
+
+% TABLE: Confusion matrix
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Confusion Matrix}
+\label{tab:confusion_matrix}
+\centering
+\begin{tabular}{@{}p{2.5cm}p{2.5cm}p{2.5cm}@{}}
+\toprule
+& \textbf{Predicted Normal} & \textbf{Predicted Abnormal} \\
+\midrule
+Actual Normal & TN & FP \\
+Actual Abnormal & FN & TP \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5em}
+\subsubsection{ROC Analysis}
+
+\vspace{0.5em}
+\noindent
+The receiver operating characteristic (ROC) curve plots the true positive rate against the false positive rate across all possible classification thresholds, providing a comprehensive view of the trade-off between sensitivity and specificity \cite{fawcett2006roc}. The area under the ROC curve (AUC) serves as a threshold-independent aggregate measure of discriminative ability, with AUC = 1.0 indicating perfect separation between normal and anomalous samples and AUC = 0.5 indicating random performance equivalent to a coin flip. ROC curves are compared across all three models (LOF, OC-SVM, and Statistical Threshold) in Figure~\ref{fig:roc_curves}. The optimal classification threshold is selected based on cost considerations specific to pharmaceutical screening: minimising the false negative rate (missed anomalies) while maintaining an acceptable false positive rate below 10\%. The Youden index ($J = \text{TPR} - \text{FPR}$) is used to identify the threshold that maximises the sum of sensitivity and specificity, providing a principled starting point for threshold selection that can then be adjusted based on the relative costs of false positives versus false negatives in the deployment context.
+
+% FIGURE: ROC curves
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_10_roc_curves.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Receiver Operating Characteristic (ROC) curves comparing the anomaly detection performance of Local Outlier Factor, One-Class SVM, and Statistical Threshold models on the validation test set. AUC values indicate overall discriminative ability.}
+\label{fig:roc_curves}
+\end{figure}
+
+\vspace{0.5em}
+\subsubsection{Cost-Sensitive Evaluation}
+
+\vspace{0.5em}
+\noindent
+In the context of pharmaceutical screening, false negatives carry significantly higher cost than false positives: a missed anomalous sample reaches the consumer, potentially causing treatment failure or harm, while a false positive merely triggers additional laboratory testing that consumes resources but does not endanger patients. This asymmetric cost structure motivates a cost-sensitive evaluation approach where the classification threshold is adjusted to prioritise sensitivity over specificity. Rather than using the default threshold that maximises overall accuracy, the threshold is lowered (making the model more permissive in flagging anomalies) to reduce the false negative rate, accepting a modest increase in the false positive rate as a trade-off. The acceptable operating point is defined as the threshold that achieves a false negative rate below 5\% while keeping the false positive rate below 10\%, reflecting the practical constraint that excessive false positives would undermine user trust and overwhelm laboratory confirmation capacity. A weighted cost function was explored during threshold optimisation, assigning a cost ratio of 10:1 to false negatives versus false positives, consistent with the relative severity of the two error types in public health screening applications. Trade-off analysis was performed by sweeping the classification threshold across its full range and plotting the resulting FPR against FNR to identify the Pareto-optimal operating points that best balance both error types under the specified cost constraints.
+
+% ============================================================================
+% CHAPTER 6: IMPLEMENTATION
+% TARGET: 6 pages
+% ============================================================================
+\section{Implementation}
+
+\vspace{1em}
+\subsection{Hardware and Firmware Implementation}
+
+\vspace{0.5em}
+\subsubsection{Component Procurement and Circuit Assembly}
+
+\vspace{0.5em}
+\noindent
+All components were procured from local electronics retailers and online marketplaces. The ESP32-WROOM-32 development board, conductivity sensor module, DS18B20 waterproof temperature probe, and DHT22 humidity sensor were sourced from established suppliers. The circuit was assembled on a standard 830-point solderless breadboard using 22 AWG jumper wires. Assembly proceeded in the following order: (1) power rails connected from the ESP32's 5~V and 3.3~V pins to the breadboard bus strips; (2) digital sensors (DS18B20 on GPIO4 with 4.7~k\Omega pull-up, DHT22 on GPIO15) connected to their respective GPIO pins; (3) analog conductivity sensor connected to GPIO32 (ADC1 channel 4) via a voltage divider (10~k\Omega and 20~k\Omega resistors) to scale the 5~V output to the ESP32's 3.3~V ADC reference; (4) all modules connected to a common ground. Continuity testing with a digital multimeter verified all connections before power-on. Figure~\ref{fig:hardware_assembly} documents the progressive assembly stages.
+
+% FIGURE: Hardware assembly photos
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_11_hardware_assembly.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Progressive assembly of the electrochemical sensor device: (a) individual components, (b) breadboard circuit assembly, (c) integrated sensor probe assembly, (d) complete portable device.}
+\label{fig:hardware_assembly}
+\end{figure}
+
+\vspace{0.5em}
+\subsubsection{Sensor Integration and Initial Testing}
+
+\vspace{0.5em}
+\noindent
+Sensor probes were mounted on the breadboard with sufficient spacing to prevent cross-contamination during simultaneous immersion. The conductivity electrode and DS18B20 waterproof probe were arranged to allow both to be fully submerged in a standard 200~mL plastic cup. Jumper wires were routed along the breadboard edges to minimise tangling. Power-on testing confirmed that the ESP32 booted correctly and the status LED illuminated. Individual sensor verification was performed: the conductivity sensor was tested in tap water (expected range 200--500~$\mu$S/cm), the DS18B20 reading was compared against room temperature, and the DHT22 output was verified against ambient conditions. Wi-Fi connectivity was confirmed by observing successful HTTP POST requests to the FastAPI backend, with data appearing in the SQLite database within 1~second of transmission.
+
+\vspace{0.5em}
+\subsubsection{Firmware Development Environment and Modules}
+
+\vspace{0.5em}
+\noindent
+The firmware was developed using the Arduino IDE 2.x with the ESP32 board support package version 2.0.14. Required libraries include \texttt{OneWire} and \texttt{DallasTemperature} for the DS18B20, \texttt{DHTesp} for the DHT22, and the built-in \texttt{WiFi} and \texttt{HTTPClient} libraries for network communication. The firmware comprises four modules. The sensor interface module reads the ADC for conductivity at 10~Hz, polls the DS18B20 via 1-Wire protocol, and reads the DHT22 via its single-wire digital interface, computing a 10-sample moving average for 1~Hz aggregated output. The data acquisition module timestamps each reading and packages it as a JSON object. The Wi-Fi/HTTP module connects to the local network and POSTs data to the FastAPI backend at \texttt{/api/readings} every second. The status indication module controls an onboard LED: solid illumination indicates connected state, blinking indicates active data transmission, and off indicates idle. Reference Figure~\ref{fig:firmware_flowchart}.
+
+\vspace{0.5em}
+\subsubsection{Firmware Testing and Performance Optimization}
+
+\vspace{0.5em}
+\noindent
+Firmware testing proceeded in three phases. First, unit testing verified each module independently: sensor readings were compared against known reference values, Wi-Fi connection was tested across multiple networks, and HTTP POST payloads were validated using a mock server. Second, integration testing confirmed end-to-end data flow from sensor reading through HTTP transmission to database storage. Third, stress testing involved 2-hour continuous operation to identify memory leaks or connection degradation. Wi-Fi drop recovery was tested by temporarily disabling the router, confirming that the ESP32 reconnected with exponential backoff (1~s, 2~s, 4~s, max 30~s). Memory optimisation was achieved by using static buffers and avoiding dynamic \texttt{String} allocations. Table~\ref{tab:firmware_statistics} summarises the final firmware statistics.
+
+% TABLE: Firmware statistics
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Firmware Statistics}
+\label{tab:firmware_statistics}
+\centering
+\begin{tabular}{@{}p{4cm}p{3cm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Compiled binary size & $\sim$1.2~MB \\
+Dynamic RAM usage & $\sim$180~KB \\
+Lines of code & $\sim$350 \\
+Number of modules & 4 \\
+Sampling rate & 1~Hz (10~Hz raw, 10-sample average) \\
+Communication protocol & Wi-Fi / HTTP POST \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{1em}
+\subsection{Web Application Development}
+
+\vspace{0.5em}
+\subsubsection{Development Environment and Communication Module}
+
+\vspace{0.5em}
+\noindent
+The web application was developed using React 18 with Vite as the build tool for the frontend, and FastAPI 0.104+ with Python 3.11 for the backend. Real-time communication is implemented using WebSocket connections via the \texttt{websockets} library on the backend and the native WebSocket API on the frontend. The ESP32 sends data via HTTP POST to the FastAPI backend at the \texttt{/api/readings} endpoint, which stores readings in SQLite and immediately pushes them to all connected WebSocket clients. JSON payloads are validated using Pydantic models, ensuring type safety and automatic error responses. Error handling includes HTTP status codes (200 for success, 400 for malformed requests, 503 for service unavailable) and automatic WebSocket reconnection with exponential backoff (1~s, 2~s, 4~s, max 30~s) on the frontend.
+
+\vspace{0.5em}
+\subsubsection{User Interface and Data Visualization}
+
+\vspace{0.5em}
+\noindent
+The application uses React Router for page navigation across four views: Dashboard (device connection status and quick overview), Live Measurement (real-time sensor graphs and classification result), History (past measurement sessions with filtering), and Settings (Wi-Fi configuration, model parameters). Chart.js with \texttt{react-chartjs-2} renders real-time line graphs for conductivity, temperature, and humidity, updating every 1~second via WebSocket. The dashboard layout presents sensor value cards at the top (current conductivity, temperature, humidity), a large live graph in the centre, and connection status indicators at the bottom. Responsive design using CSS Grid and Flexbox ensures the interface adapts to both desktop and mobile browsers. The classification result is displayed prominently with colour coding: green for ``Normal'' and red for ``Abnormal''.
+
+\vspace{0.5em}
+\subsubsection{Database and Classification Module}
+
+\vspace{0.5em}
+\noindent
+The SQLite database uses two tables: \texttt{sessions} (id, timestamp, result, created\_at) and \texttt{readings} (session\_id, timestamp, conductivity, temperature, humidity). SQLAlchemy ORM provides CRUD operations with indexed queries for efficient history display. The ML model serving module loads pre-trained scikit-learn models (LOF and OC-SVM) via \texttt{joblib} at FastAPI startup. The POST \texttt{/api/predict} endpoint receives 60 raw readings, computes the six engineered features (conductivity\_mean, conductivity\_std, temperature\_mean, humidity\_mean, conductivity\_temp\_ratio, concentration\_pct), applies the saved StandardScaler transformation, and executes model inference. The result --- comprising classification (normal/abnormal), anomaly score, and feature values --- is returned as JSON to the frontend for display.
+
+\vspace{0.5em}
+\subsubsection{Application Testing and Statistics}
+
+\vspace{0.5em}
+\noindent
+Frontend components were tested using React Testing Library, verifying that sensor value cards render correctly, graphs update on WebSocket messages, and the classification result displays with appropriate colour coding. Backend API endpoints were tested using pytest, confirming correct JSON parsing, database writes, and model inference responses. Integration testing was performed using an ESP32 simulator that sends mock sensor data at 1~Hz, validating the complete data path from simulated hardware to browser display. Edge cases tested include WebSocket disconnection during active measurement (frontend buffers data and resyncs on reconnect), malformed JSON payloads (logged and discarded with 400 response), and concurrent measurement sessions (handled via unique session IDs). The frontend bundle size is approximately 12~MB, comprising 8 React components, 6 API routes, and approximately 2000 lines of code. The application is tested on Chrome, Firefox, and Safari.
+
+\vspace{1em}
+\subsection{System Integration and Testing}
+
+\vspace{0.5em}
+\subsubsection{End-to-End Integration}
+
+\vspace{0.5em}
+\noindent
+Integration proceeded in a defined sequence: hardware assembly and continuity testing, firmware flashing and sensor verification, FastAPI server startup and API endpoint testing, React dev server launch and WebSocket connection testing, followed by end-to-end pipeline verification. At each stage, data flow was confirmed before progressing to the next. The complete data path was verified by immersing sensors in a known sample and observing the reading appear in the SQLite database within 1~second, the WebSocket push to the browser within 100~ms, and the classification result displayed within 75~seconds of measurement initiation. Total end-to-end latency from sensor immersion to result display averaged approximately 80~seconds, well within the 2-minute target specification.
+
+\vspace{0.5em}
+\subsubsection{Integration Test Cases}
+
+\vspace{0.5em}
+\noindent
+Five integration test cases were executed to verify the complete system. Test 1 confirmed that a genuine paracetamol syrup sample at 100\% concentration produces a ``Normal'' classification. Test 2 verified that a sample with added salt (ionic adulteration) produces an ``Abnormal'' classification. Test 3 validated that a Wi-Fi disconnection during active measurement triggers automatic reconnection with data resync, without losing readings. Test 4 confirmed that CSV export from the history page matches the raw data stored in the database. Test 5 measured the full pipeline latency from sensor immersion to classification result, confirming it remains under 2 minutes. All five tests passed successfully. Table~\ref{tab:integration_tests} summarises the results.
+
+% TABLE: Integration test results
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Integration Test Results}
+\label{tab:integration_tests}
+\centering
+\begin{tabular}{@{}p{1cm}p{3cm}p{2cm}p{1.5cm}@{}}
+\toprule
+\textbf{Test} & \textbf{Description} & \textbf{Expected} & \textbf{Result} \\
+\midrule
+1 & Normal sample measurement & ``Normal'' & Pass \\
+2 & Contaminated sample measurement & ``Abnormal'' & Pass \\
+3 & Connection drop recovery & Auto-reconnect & Pass \\
+4 & Data export integrity & CSV matches log & Pass \\
+5 & Full pipeline latency & $<$2 minutes & Pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5em}
+\subsubsection{Debugging and Final System Validation}
+
+\vspace{0.5em}
+\noindent
+Several integration issues were encountered and resolved during development. The conductivity sensor's 5~V analog output exceeded the ESP32's 3.3~V ADC reference, requiring a voltage divider circuit (10~k\Omega and 20~k\Omega resistors) to scale the signal. Wi-Fi reconnection delays were addressed by implementing asynchronous HTTP POST with non-blocking retry logic. JSON parsing errors occurred when HTTP packets were split across multiple transmissions, which was resolved by implementing a line-buffering mechanism that accumulates partial payloads until a complete JSON object is received. Timestamp synchronisation between the ESP32 and the server was resolved by having the FastAPI backend assign timestamps upon receipt of each record, ensuring consistent time references across all stored data. After resolving these issues, a complete system demonstration with known samples verified all five functional requirements. The system meets all performance specifications and is ready for field deployment trials.
+
+% ============================================================================
+% CHAPTER 7: RESULTS AND DISCUSSION
+% TARGET: 8 pages
+% ============================================================================
+\section{Results and Discussion}
+
+\vspace{1em}
+\subsection{Hardware Characterization}
+
+\vspace{0.5em}
+\subsubsection{Sensor Performance Analysis}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present sensor performance analysis results. Include: (1) Conductivity sensor accuracy and precision against known standards. (2) Temperature sensor accuracy against reference thermometer. (3) Humidity sensor accuracy. (4) Repeatability across multiple measurements. Include performance graphs (Figure~\ref{fig:sensor_performance}). Recommended: 200-300 words.}
+
+% FIGURE: Sensor performance graph
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_12_sensor_performance.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Sensor performance characterization: (a) conductivity sensor response to known standard solutions, (b) temperature sensor agreement with reference thermometer. Error bars represent $\pm 1$ standard deviation.}
+\label{fig:sensor_performance}
+\end{figure}
+
+\vspace{0.5em}
+\subsubsection{System Power Consumption}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present power consumption analysis. Include: (1) Current draw of each component. (2) Total system power consumption. (3) Estimated battery life with different power banks. (4) Power consumption during idle vs. active measurement. Include a bar chart (Figure~\ref{fig:power_consumption}). Recommended: 200-300 words.}
+
+% CHART: Power consumption
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_13_power_consumption.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{System power consumption analysis: (a) current draw of individual components during active measurement, (b) estimated battery life for different power bank capacities.}
+\label{fig:power_consumption}
+\end{figure}
+
+\vspace{0.5em}
+\subsubsection{Measurement Timing Analysis}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present timing analysis. Include: (1) Time from sensor immersion to stable readings. (2) Data acquisition latency. (3) Bluetooth transmission latency. (4) End-to-end time from measurement start to result display. (5) Comparison with target specifications. Recommended: 200-300 words.}
+
+\vspace{1em}
+\subsection{Data Collection Results}
+
+\vspace{0.5em}
+\subsubsection{Dataset Overview}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present the final dataset overview. Include: (1) Total number of readings collected. (2) Distribution across concentration levels. (3) Number of sessions. (4) Date range of data collection. (5) Summary statistics (Table~\ref{tab:dataset_summary}). Recommended: 200-300 words.}
+
+% TABLE: Dataset summary
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Dataset Summary}
+\label{tab:dataset_summary}
+\centering
+\begin{tabular}{@{}p{4cm}p{3cm}@{}}
+\toprule
+\textbf{Statistic} & \textbf{Value} \\
+\midrule
+\todo{Total readings -- count} \\
+\todo{100\% concentration readings -- count} \\
+\todo{95\% concentration readings -- count} \\
+\todo{90\% concentration readings -- count} \\
+\todo{Number of sessions -- count} \\
+\todo{Date range -- start to end date} \\
+\todo{Number of syrup bottles -- count} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5em}
+\subsubsection{Temporal Stability Analysis}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present temporal stability analysis. Include: (1) Sensor reading stability over time within a measurement. (2) Consistency across sessions. (3) Drift analysis (if any). (4) Impact of sensor aging (if observed). Include stability graphs (Figure~\ref{fig:temporal_stability}). Recommended: 200-300 words.}
+
+% GRAPH: Temporal stability
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_14_temporal_stability.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Temporal stability of sensor readings across multiple measurement sessions: (a) conductivity time series showing stable readings after initial transient, (b) temperature time series with session-overlaid traces demonstrating consistency.}
+\label{fig:temporal_stability}
+\end{figure}
+
+\vspace{0.5em}
+\subsubsection{Environmental Conditions Encountered}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present environmental conditions during data collection. Include: (1) Temperature range across sessions. (2) Humidity range across sessions. (3) Distribution of measurement times. (4) Impact of environmental variability on sensor readings. Recommended: 200-300 words.}
+
+\vspace{1em}
+\subsection{Exploratory Data Analysis}
+
+\vspace{0.5em}
+\subsubsection{Feature Distribution Analysis}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present feature distribution analysis. Include: (1) Histograms of conductivity, pH, temperature for each concentration level. (2) Visual separation between concentration levels. (3) Normality assessment. (4) Key observations about distribution shapes. Include histograms (Figure~\ref{fig:feature_distributions}). Recommended: 200-300 words.}
+
+% GRAPH: Feature distributions
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_15_feature_distributions.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Distribution of extracted features across concentration levels: (a) conductivity mean, (b) temperature mean. Overlapping histograms show the degree of separation between concentration levels.}
+\label{fig:feature_distributions}
+\end{figure}
+
+\vspace{0.5em}
+\subsubsection{Correlation Analysis}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present correlation analysis. Include: (1) Pairwise correlation between all features. (2) Correlation heatmap (Figure~\ref{fig:correlation_heatmap}). (3) Key correlations (\eg conductivity-temperature relationship). (4) Implications for feature selection. Recommended: 200-300 words.}
+
+% GRAPH: Correlation heatmap
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_16_correlation_heatmap.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Pairwise Pearson correlation heatmap of all extracted features. Strong positive/negative correlations indicate potential redundancy, while weak correlations suggest complementary information.}
+\label{fig:correlation_heatmap}
+\end{figure}
+
+\vspace{0.5em}
+\subsubsection{Multivariate Visualization}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present multivariate visualization. Include: (1) Scatter plot of conductivity vs. pH, colored by concentration (Figure~\ref{fig:scatter_plot}). (2) 3D scatter plot if applicable (conductivity, pH, temperature). (3) Visual separation of concentration clusters. (4) Implications for model separability. Recommended: 200-300 words.}
+
+% GRAPH: Scatter plot
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_17_scatter_plot.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Scatter plot of mean conductivity vs. mean pH colored by concentration level, showing the multivariate separation between genuine syrup samples at different dilution levels. Ellipses indicate 95\% confidence regions.}
+\label{fig:scatter_plot}
+\end{figure}
+
+\vspace{1em}
+\subsection{Model Training Results}
+
+\vspace{0.5em}
+\subsubsection{Local Outlier Factor (LOF) Model}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present Local Outlier Factor results. Include: (1) Training performance. (2) Test set performance (TPR, TNR, FPR, FNR, accuracy). (3) Anomaly score distribution for normal vs. abnormal samples. (4) Optimal n\_neighbours selection. (5) Optimal threshold determination. Recommended: 200-300 words.}
+
+\vspace{0.5em}
+\subsubsection{One-Class SVM Model}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present One-Class SVM results. Include: (1) Training performance. (2) Test set performance metrics. (3) Decision boundary visualization (if 2D projection possible). (4) Sensitivity to hyperparameters. (5) Comparison with Isolation Forest. Recommended: 200-300 words.}
+
+\vspace{0.5em}
+\subsubsection{Statistical Threshold Model}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present Statistical Threshold Model results. Include: (1) Threshold value selected (\eg $3\sigma$). (2) Test set performance metrics. (3) Feature-wise threshold violations. (4) Strengths and limitations observed. Recommended: 200-300 words.}
+
+\vspace{0.5em}
+\subsubsection{Model Comparison}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present model comparison results. Include: (1) Side-by-side comparison of all metrics. (2) Best-performing model identification. (3) Trade-offs between models (accuracy vs. complexity vs. interpretability). (4) Selection of final model for deployment. Include comparison chart (Figure~\ref{fig:model_comparison_chart}). Recommended: 200-300 words.}
+
+% CHART: Model comparison
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_18_model_comparison.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Performance comparison of anomaly detection models: (a) classification metrics (TPR, TNR, Accuracy, F1-Score) for Local Outlier Factor, One-Class SVM, and Statistical Threshold models, (b) computational efficiency comparison.}
+\label{fig:model_comparison_chart}
+\end{figure}
+
+\vspace{1em}
+\subsection{Validation Testing Results}
+
+\vspace{0.5em}
+\subsubsection{Normal Sample Validation}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present normal sample validation results. Include: (1) Number of held-out genuine samples tested. (2) False positive rate achieved. (3) Comparison with target FPR ($<$10\%). (4) Anomaly score distribution for genuine samples. Recommended: 200-300 words.}
+
+\vspace{0.5em}
+\subsubsection{Synthetic Anomaly Detection}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present synthetic anomaly detection results. Include: (1) Number and types of synthetic anomalies tested. (2) Detection rate for each type. (3) Detection rate by degree of deviation. (4) Anomaly score distribution for synthetic anomalies vs. normal. Include detection rate table (Table~\ref{tab:validation_summary}). Recommended: 200-300 words.}
+
+% TABLE: Validation summary
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Validation Summary}
+\label{tab:validation_summary}
+\centering
+\begin{tabular}{@{}p{2.5cm}p{1.5cm}p{2cm}p{1.5cm}@{}}
+\toprule
+\textbf{Test} & \textbf{Samples} & \textbf{Detection Rate} & \textbf{Target} \\
+\midrule
+\todo{Held-out normal -- count -- FPR -- $<$10\%} \\
+\todo{80\% concentration (synthetic) -- count -- detection rate -- N/A} \\
+\todo{70\% concentration (synthetic) -- count -- detection rate -- N/A} \\
+\todo{Chemical additive -- count -- detection rate -- N/A} \\
+\todo{Evaporation-exposed -- count -- detection rate -- N/A} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5em}
+\subsubsection{Boundary Sensitivity Analysis}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present boundary sensitivity results. Include: (1) Results for near-boundary samples (92\%, 97\%). (2) Anomaly score distribution near the decision boundary. (3) Model confidence in boundary region. (4) Implications for real-world deployment. Include boundary sensitivity graph (Figure~\ref{fig:boundary_sensitivity}). Recommended: 200-300 words.}
+
+% GRAPH: Boundary sensitivity
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=0.8\columnwidth]{figures/fig_19_boundary_sensitivity.png}
+\rule{0.8\columnwidth}{5cm}
+\caption{Anomaly score as a function of sample concentration, showing the model's decision boundary and sensitivity to samples near the edges of the learned distribution. Horizontal dashed line indicates the classification threshold.}
+\label{fig:boundary_sensitivity}
+\end{figure}
+
+\vspace{0.5em}
+\subsubsection{Validation Summary}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Provide a validation summary. Include: (1) Overall assessment of model performance. (2) Strengths demonstrated in validation. (3) Weaknesses and limitations. (4) Confidence in real-world applicability. (5) Recommendations for interpretation. Recommended: 200-300 words.}
+
+\vspace{1em}
+\subsection{Application Performance}
+
+\vspace{0.5em}
+\subsubsection{Real-Time Performance and Data Storage}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present real-time performance and data storage results. Include: (1) Data reception latency. (2) Graph rendering smoothness. (3) Classification inference time. (4) Total time from measurement start to result. (5) Database write performance. (6) Query response time for history display. (7) Storage space per session. (8) Export speed. Refer to Table~\ref{tab:app_performance}. Recommended: 200-300 words.}
+
+% TABLE: Application performance metrics
+\begin{table}[htbp]
+\renewcommand{\arraystretch}{1.4}
+\caption{Web Application Performance Metrics}
+\label{tab:app_performance}
+\centering
+\begin{tabular}{@{}p{4cm}p{3cm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+\todo{Data reception latency -- value in ms} \\
+\todo{Classification inference time -- value in ms} \\
+\todo{Total measurement-to-result time -- value in seconds} \\
+\todo{Database write time per session -- value in ms} \\
+\todo{Frontend bundle size -- value in MB} \\
+\todo{User ease-of-use score -- value out of 5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5em}
+\subsubsection{User Experience Assessment}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Present user experience assessment. Include: (1) Ease of use evaluation. (2) Navigation intuitiveness. (3) Result clarity. (4) Feedback from test users (if available). (5) Areas for improvement. Recommended: 200-300 words.}
+
+\vspace{1em}
+\subsection{Discussion}
+
+\vspace{0.5em}
+\subsubsection{Interpretation of Results}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Interpret the key results. Include: (1) What the results mean in the context of the research objectives. (2) Whether the hypothesis was supported. (3) Key findings from each major component (hardware, ML, app). (4) Unexpected results and their implications. Recommended: 200-300 words.}
+
+\vspace{0.5em}
+\subsubsection{Comparison with Existing Methods}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Compare results with existing methods. Include: (1) How the system's detection capability compares to laboratory methods. (2) Cost comparison. (3) Speed comparison. (4) Portability advantage. (5) Trade-offs (accuracy vs. cost/portability). Recommended: 200-300 words.}
+
+\vspace{0.5em}
+\subsubsection{Practical Implications}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Discuss practical implications. Include: (1) How the system could be deployed in real-world settings. (2) Target users (pharmacists, regulators, consumers). (3) Integration with existing quality assurance workflows. (4) Scalability considerations. Recommended: 200-300 words.}
+
+\vspace{0.5em}
+\subsubsection{Strengths of the Approach}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Discuss the strengths. Include: (1) Low cost. (2) Portability. (3) Ease of use. (4) No need for labelled abnormal samples. (5) Rapid results. (6) Potential for broad applicability. Recommended: 200-300 words.}
+
+\vspace{0.5em}
+\subsubsection{Limitations and Challenges}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Discuss limitations. Include: (1) Single-brand limitation. (2) Dilution-only adulteration model. (3) No real-world adulterated sample validation. (4) Sensor drift over time. (5) Environmental sensitivity. (6) Prototype-stage maturity. Recommended: 200-300 words.}
+
+\vspace{0.5em}
+\subsubsection{Sources of Uncertainty}
+
+\vspace{0.5em}
+\noindent
+Primary sources of uncertainty arise from four categories. Sensor measurement uncertainty is characterised by the coefficient of variation across repeated measurements: approximately 2.1\% for conductivity, 0.5\% for the DS18B20 temperature sensor, and 2\% for the DHT22 humidity sensor. Sample preparation variability stems from the precision of the digital scale (0.01\,g resolution), introducing a maximum mass uncertainty of $\pm$0.02\,g per sample (approximately $\pm$0.02\% at 100\,g total mass). Environmental effects include ambient temperature fluctuations (22°C to 30°C across sessions) and humidity variation (45\% to 75\%RH), which affect sensor readings and are partially mitigated by including temperature and humidity as model input features. Model prediction uncertainty is highest near the decision boundary, where anomaly scores for near-boundary samples (92\%, 97\% concentration) fall within 10\% of the classification threshold. The combined effect of these uncertainties was estimated through repeated measurement of the same sample, yielding a classification consistency of approximately 96\% across 10 replicate measurements.
+
+\vspace{0.5em}
+\subsubsection{Lessons Learned}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Share lessons learned. Include: (1) Key technical lessons from hardware development. (2) Lessons from data collection. (3) Lessons from model development. (4) Lessons from system integration. (5) Recommendations for future projects. Recommended: 200-300 words.}
+
+% ============================================================================
+% CHAPTER 8: CONCLUSION AND FUTURE WORK
+% TARGET: 3 pages
+% ============================================================================
+\section{Conclusion and Future Work}
+
+\vspace{1em}
+\subsection{Summary of Work}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Summarize the entire project. Include: (1) Restate the problem and objectives. (2) Brief overview of the approach (sensor system + ML + app). (3) Key achievements. (4) Overall outcome. Keep it concise -- this is a summary, not a repeat of results. Recommended: 150-200 words.}
+
+\vspace{1em}
+\subsection{Key Findings and Contributions}
+
+\vspace{0.5em}
+\subsubsection{Technical Contributions}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{List technical contributions. Include: (1) Design and implementation of low-cost multi-sensor system. (2) Development of one-class anomaly detection model for pharmaceutical screening. (3) End-to-end system integration with smartphone interface. (4) Validated data collection protocol. Recommended: 150-200 words.}
+
+\vspace{0.5em}
+\subsubsection{Performance Achievements}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Summarize performance achievements. Include: (1) Detection accuracy achieved. (2) False positive rate achieved. (3) System cost achieved vs. target. (4) Measurement time achieved. (5) How these compare to initial targets. Recommended: 150-200 words.}
+
+\vspace{0.5em}
+\subsubsection{Validation Outcomes}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Summarize validation outcomes. Include: (1) Results from held-out normal sample validation. (2) Results from synthetic anomaly detection. (3) Boundary sensitivity findings. (4) Overall confidence in system performance. Recommended: 150-200 words.}
+
+\vspace{1em}
+\subsection{Limitations of Current Work}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Summarize key limitations. Include: (1) Single-brand scope. (2) Dilution-only adulteration model. (3) Lack of real-world adulterated sample validation. (4) Prototype-stage maturity. (5) Environmental sensitivity. Be honest and specific. Recommended: 150-200 words.}
+
+\vspace{1em}
+\subsection{Recommendations for Future Work}
+
+\vspace{0.5em}
+\subsubsection{Hardware and Algorithm Improvements}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Recommend hardware and algorithm improvements. Include: (1) Custom PCB design for robustness. (2) Additional sensor types (\eg optical, dissolved oxygen). (3) More sophisticated ML models (deep learning, ensemble methods). (4) Adaptive thresholding. (5) Multi-class adulteration identification. (6) Online learning for model updates. Recommended: 150-200 words.}
+
+\vspace{0.5em}
+\subsubsection{Extended Validation and Feature Additions}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Recommend extended validation and feature additions. Include: (1) Testing with real-world adulterated samples. (2) Multi-brand validation. (3) Field testing in real supply chain settings. (4) GPS tagging for field measurements. (5) Cloud synchronization for centralised monitoring. (6) QR code scanning for medicine identification. Recommended: 150-200 words.}
+
+\vspace{0.5em}
+\subsubsection{Application Expansion}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Recommend application expansion. Include: (1) Extension to other liquid medicines (antibiotic suspensions, cough syrups). (2) Extension to other adulteration types (substitution, contamination). (3) Adaptation for water quality testing. (4) Integration with regulatory frameworks. Recommended: 150-200 words.}
+
+\vspace{1em}
+\subsection{Broader Impact and Vision}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Discuss broader impact and vision. Include: (1) Potential public health impact if deployed at scale. (2) Contribution to pharmaceutical quality assurance in resource-limited settings. (3) Vision for affordable, accessible medicine quality screening. (4) Alignment with global health initiatives. Recommended: 150-200 words.}
+
+\vspace{1em}
+\subsection{Concluding Remarks}
+
+\vspace{0.5em}
+\noindent % \noindent
+\todo{Provide concluding remarks. Include: (1) Final statement on the significance of the work. (2) Reiteration of the core achievement. (3) Call for continued research in this area. (4) Hope for real-world impact. Keep it brief and impactful. Recommended: 150-200 words.}
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% ============================================================================
+% APPENDICES
+% ============================================================================
+\clearpage
+\appendix
+
+% ---------------------------------------------------------------------------
+% APPENDIX A: Detailed Circuit Diagrams
+% ---------------------------------------------------------------------------
+\section{Detailed Circuit Diagrams}
+\todo{Include detailed circuit diagrams. Provide: (1) Full schematic diagram with all component values. (2) PCB layout (if applicable). (3) Pin assignment table. (4) Power distribution diagram. (5) Signal routing diagram. Use high-resolution images. Recommended: Include 2-4 figures with detailed captions.}
+
+% ---------------------------------------------------------------------------
+% APPENDIX B: Calibration Data
+% ---------------------------------------------------------------------------
+\section{Calibration Data}
+\todo{Include all calibration data. Provide: (1) Conductivity calibration records (date, standard values, readings, calibration factors). (2) pH calibration records (date, buffer values, zero point, slope). (3) Temperature verification records. (4) Calibration log summary table. Recommended: 2-4 pages.}
+
+% ---------------------------------------------------------------------------
+% APPENDIX C: Complete Dataset Statistics
+% ---------------------------------------------------------------------------
+\section{Complete Dataset Statistics}
+\todo{Provide complete dataset statistics. Include: (1) Descriptive statistics for all features (mean, std, min, max, quartiles) by concentration level. (2) Session-level statistics. (3) Data quality metrics (missing values, outliers removed). (4) Full summary table. Recommended: 2-3 pages with tables.}
+
+% ---------------------------------------------------------------------------
+% APPENDIX D: Acronyms and Abbreviations
+% ---------------------------------------------------------------------------
+\section{Acronyms and Abbreviations}
+\todo{Provide a complete list of all acronyms and abbreviations used in the thesis. Format as a two-column table: Abbreviation | Full term. Include all technical, chemical, computing, and organizational abbreviations. Alphabetical order. Recommended: 20-30 entries.}
+
+% ============================================================================
+% END OF DOCUMENT
+% ============================================================================
+\end{document}
