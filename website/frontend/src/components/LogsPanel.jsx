@@ -7,7 +7,7 @@ const levelColors = {
   DEBUG: 'var(--blue)'
 }
 
-export default function LogsPanel() {
+export default function LogsPanel({ onViewAll }) {
   const { logs } = useSensor()
 
   const formatTimestamp = (ts) => {
@@ -31,12 +31,12 @@ export default function LogsPanel() {
       }}>
         System Logs
       </div>
-      <div style={{
-        maxHeight: '500px',
-        overflowY: 'auto',
-        fontFamily: 'monospace',
-        fontSize: '12px'
-      }}>
+<div style={{
+          maxHeight: '450px',
+          overflowY: 'auto',
+          fontFamily: 'monospace',
+          fontSize: '12px'
+        }}>
         <table style={{
           width: '100%',
           borderCollapse: 'collapse'
@@ -92,6 +92,28 @@ export default function LogsPanel() {
             )}
           </tbody>
         </table>
+      </div>
+      <div style={{
+        padding: '8px 12px',
+        borderTop: '1px solid var(--border)',
+        textAlign: 'right'
+      }}>
+        <button
+          onClick={onViewAll}
+          style={{
+            background: 'none',
+            border: 'none',
+            color: 'var(--blue)',
+            fontSize: '13px',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            marginLeft: 'auto'
+          }}
+        >
+          View all logs →
+        </button>
       </div>
     </div>
   )

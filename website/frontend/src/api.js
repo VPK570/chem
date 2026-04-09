@@ -18,3 +18,19 @@ export const fetchLogs = (limit = 100, level = null) => {
   if (level) params.level = level
   return api.get('/logs', { params }).then(r => r.data)
 }
+
+export const fetchLogsPaginated = (limit = 50, offset = 0, level = null, source = null, search = null) => {
+  const params = { limit, offset }
+  if (level) params.level = level
+  if (source) params.source = source
+  if (search) params.search = search
+  return api.get('/logs', { params }).then(r => r.data)
+}
+
+export const runSqlQuery = (sql) => {
+  return api.post('/db/query', { sql }).then(r => r.data)
+}
+
+export const fetchTableInfo = () => {
+  return api.get('/db/tables').then(r => r.data)
+}

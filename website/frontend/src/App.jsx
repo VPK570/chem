@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { SensorProvider } from './context/SensorContext'
 import StatusBar from './components/StatusBar'
 import SensorCards from './components/SensorCards'
@@ -5,8 +6,13 @@ import SensorCharts from './components/SensorCharts'
 import LogsPanel from './components/LogsPanel'
 import SessionSelector from './components/SessionSelector'
 import AnomalyPlaceholder from './components/AnomalyPlaceholder'
+import NavBar from './components/NavBar'
+import LogsPage from './components/LogsPage'
+import DbExplorer from './components/DbExplorer'
 
 export default function App() {
+  const [currentPage, setCurrentPage] = useState('dashboard')
+
   return (
     <SensorProvider>
       <div style={{
@@ -17,26 +23,36 @@ export default function App() {
         flexDirection: 'column',
         gap: '16px'
       }}>
-        <StatusBar />
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '2fr 1fr',
-          gap: '16px'
-        }}>
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px'
-          }}>
-            <SessionSelector />
-            <SensorCards />
-            <SensorCharts />
-            <AnomalyPlaceholder />
-          </div>
-          <div>
-            <LogsPanel />
-          </div>
-        </div>
+        <NavBar currentPage={currentPage} setCurrentPage={setCurrentPage} />
+        
+        {currentPage === 'dashboard' && (
+          <>
+            <StatusBar />
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: '2fr 1fr',
+              gap: '16px'
+            }}>
+              <div style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '16px'
+              }}>
+                <SessionSelector />
+                <SensorCards />
+                <SensorCharts />
+                <AnomalyPlaceholder />
+              </div>
+              <div>
+                <LogsPanel onViewAll={() => setCurrentPage('logs')} />
+              </div>
+            </div>
+          </>
+        )}
+
+        {currentPage === 'logs' && <LogsPage />}
+        
+        {currentPage === 'db' && <DbExplorer />}
       </div>
     </SensorProvider>
   )

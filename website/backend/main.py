@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Request
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Request, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
@@ -8,6 +8,7 @@ import asyncio
 import logging
 import os
 import json
+import re
 
 from database import engine, Base
 from schemas import (
@@ -134,9 +135,51 @@ async def get_session_readings(session_id: str, limit: int = 100, offset: int = 
 
 
 @app.get("/api/logs")
-async def get_logs(limit: int = 100, level: str = None):
-    logs = await crud.get_logs(limit, level)
-    return {"logs": logs}
+async def get_logs(
+    limit: int = Query(50, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    level: str = None,
+    source: str = None,
+    search: str = None,
+):
+    logs = await crud.get_logs_paginated(limit, offset, level, source, search)
+    total = await crud.count_logs(level, source, search)
+    return {"logs": logs, "total": total, "limit": limit, "offset": offset}
+
+
+# ─── Read-only SQL explorer ────────────────────────────────────────────────────
+_FORBIDDEN = re.compile(
+    r"\b(INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|TRUNCATE|REPLACE|ATTACH|DETACH|PRAGMA\s+\w+\s*=)\b",
+    re.IGNORECASE,
+)
+
+
+@app.post("/api/db/query")
+async def run_sql_query(body: dict):
+    sql = (body.get("sql") or "").strip()
+    if not sql:
+        raise HTTPException(status_code=400, detail="SQL query is required")
+    if _FORBIDDEN.search(sql):
+        raise HTTPException(
+            status_code=403,
+            detail="Only SELECT statements are allowed. Mutations are prohibited.",
+        )
+    if not re.match(r"^\s*SELECT\b", sql, re.IGNORECASE):
+        raise HTTPException(
+            status_code=403,
+            detail="Only SELECT statements are allowed.",
+        )
+    try:
+        result = await crud.execute_select(sql)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/db/tables")
+async def list_tables():
+    tables = await crud.get_table_info()
+    return {"tables": tables}
 
 
 @app.get("/api/status")
