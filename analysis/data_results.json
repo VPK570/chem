@@ -1,0 +1,64 @@
+{
+  "dataset": {
+    "total_readings": 3662,
+    "total_samples": 121,
+    "session_count": 1,
+    "date_range": "2026-04-10",
+    "concentration_distribution": {
+      "100": 61,
+      "95": 30,
+      "90": 30
+    }
+  },
+  "environmental": {
+    "temperature": {
+      "min": 33.1,
+      "max": 35.0,
+      "mean": 33.94,
+      "std": 0.32
+    },
+    "humidity": {
+      "min": 69.6,
+      "max": 76.9,
+      "mean": 74.59,
+      "std": 1.75
+    },
+    "conductivity": {
+      "min": 0.0,
+      "max": 43.0,
+      "mean": 38.12,
+      "std": 1.76
+    }
+  },
+  "models": {
+    "LOF": {
+      "best_params": {
+        "n_neighbors": 20,
+        "contamination": 0.1
+      },
+      "threshold": 0.6721,
+      "TPR": 1.0,
+      "TNR": 0.0769,
+      "FPR": 0.9231,
+      "Accuracy": 0.1644
+    },
+    "OC-SVM": {
+      "best_params": {
+        "nu": 0.1,
+        "gamma": 0.5
+      },
+      "threshold": 0.084,
+      "TPR": 1.0,
+      "TNR": 0.0769,
+      "FPR": 0.9231,
+      "Accuracy": 0.1644
+    },
+    "Statistical": {
+      "threshold": 0.4683,
+      "TPR": 1.0,
+      "TNR": 1.0,
+      "FPR": 0.0,
+      "Accuracy": 0.0
+    }
+  }
+}

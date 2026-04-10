@@ -1,0 +1,176 @@
+================================================================================
+P1 ELECTRONICS - Hardware Architecture and Components
+================================================================================
+
+================================================================================
+CHAPTER 3: SYSTEM ARCHITECTURE AND DESIGN
+================================================================================
+
+3.2 SYSTEM OVERVIEW
+
+The complete system integrates low-cost hardware sensors, embedded firmware, wireless communication, a web-based user interface, and machine learning-based anomaly detection into a unified platform for field screening of pharmaceutical syrup adulteration.
+
+At the hardware level, a generic analog two-electrode conductivity sensor, a DS18B20 waterproof temperature probe, and a DHT22 humidity sensor are interfaced to an ESP32-WROOM-32 microcontroller. The conductivity sensor produces an analog voltage proportional to the sample's electrical conductivity, which is read by the ESP32's 12-bit analog-to-digital converter after scaling through a resistive voltage divider. The DS18B20 and DHT22 communicate digitally via 1-Wire and single-wire protocols, respectively, providing temperature and ambient humidity readings.
+
+3.2.1 Design Requirements - Non-Functional Requirements
+
+The total hardware cost must remain under ~$25 (approximately Rs. 2000), ensuring affordability for deployment in resource-constrained environments. This cost target dictates the selection of commercial off-the-shelf sensor modules rather than precision laboratory instruments.
+
+The system must be portable: it should be handheld, lightweight, and battery-operated, enabling use at pharmacies, clinics, and distribution checkpoints without reliance on mains power or fixed infrastructure.
+
+3.2.2 Performance Specifications
+
+The system's quantitative performance specifications are defined as follows:
+
+The conductivity measurement range spans 0 to 10,000 uS/cm with a resolution of 10 uS/cm, sufficient to detect dilution-induced changes in ionic concentration typical of syrup adulteration scenarios.
+
+Temperature is measured across a range of 0 to 50°C with an accuracy of ±0.5°C, enabling temperature-compensated conductivity analysis and environmental monitoring.
+
+Humidity is measured from 0 to 100%RH with ±2%RH accuracy, providing ambient context for the anomaly detection model.
+
+3.3 HARDWARE ARCHITECTURE
+
+3.3.1 Conductivity Sensor
+
+The conductivity sensor employed in this system is the Keyestudio TDS Meter V1.0, a commercially available analog two-electrode conductivity module designed for Arduino-compatible systems \cite{keyestudio2024tds}. The module operates on the principle of measuring the electrical conductance between two parallel electrodes immersed in the sample solution.
+
+An alternating voltage is applied across the electrodes to prevent electrode polarization, and the resulting current is converted to a proportional analog voltage output ranging from 0 to 2.3V. The module covers a measurement range of 0 to 1000 ppm (approximately 0 to 2000 uS/cm), which encompasses the expected conductivity range of pharmaceutical syrups and their diluted variants.
+
+The analog output is connected directly to an ESP32 analog-to-digital converter pin (no voltage divider required, as the module's 2.3V output is compatible with the ESP32's 3.3V ADC reference). The module includes an integrated signal conditioning amplifier.
+
+The module's specified accuracy of ±10% F.S. at 25°C is insufficient for laboratory-grade quantification, but provides adequate resolution for screening applications where relative changes in conductivity between samples are more informative than absolute values. The two-electrode configuration was selected over the more accurate four-electrode (inductive) design due to its significantly lower cost and simpler integration requirements \cite{keyestudio2024tdsmanual}.
+
+3.3.2 Temperature Sensor
+
+Temperature measurement is performed using the DS18B20 waterproof digital temperature sensor. The DS18B20 employs a 1-Wire digital communication interface, requiring only a single GPIO pin on the microcontroller for both data transfer and power delivery through parasite power mode.
+
+The sensor operates across a temperature range of -55°C to 125°C with a factory-calibrated accuracy of ±0.5°C. The resolution is programmable from 9 to 12 bits, with the default 12-bit setting providing 0.0625°C resolution.
+
+Each DS18B20 device carries a unique 64-bit serial code, enabling multiple temperature probes to share the same 1-Wire bus in a multi-drop configuration. The sensor is housed in a stainless steel waterproof probe with an attached cable, enabling direct immersion in liquid samples without risk of electrical damage.
+
+3.3.3 Humidity Sensor
+
+Ambient humidity is measured using the DHT22 digital humidity and temperature sensor. The DHT22 provides humidity measurements across a range of 0 to 100%RH with an accuracy of ±2%RH, and includes a secondary temperature measurement channel spanning -40°C to 80°C with ±0.5°C accuracy.
+
+Communication with the microcontroller is via a single-wire digital protocol, connecting directly to an ESP32 GPIO pin without requiring additional interface circuitry. While humidity does not directly measure a property of the syrup sample, it serves as a critical environmental context variable for the anomaly detection model.
+
+SENSOR MODULE SPECIFICATIONS:
+
+Sensor          Range                 Accuracy       Output         Interface
+Conductivity    0-1000 ppm            ±10% F.S.      Analog 0-2.3V  ADC
+                (0-2000 uS/cm)        (25°C)
+Temperature     -55-125°C             ±0.5°C         Digital        1-Wire
+Humidity        0-100%RH              ±2%RH          Digital        GPIO
+
+3.3.4 Microcontroller Selection and Configuration
+
+The ESP32-WROOM-32 microcontroller module serves as the central processing and communication unit of the system. It features a dual-core Xtensa LX6 processor clocked at 240 MHz, 520 KB of embedded SRAM, and 4 MB of external SPI flash memory.
+
+The module provides a 12-bit successive-approximation analog-to-digital converter with up to 18 input channels, of which three are utilized in this configuration. Integrated Wi-Fi 802.11 b/g/n support enables wireless data transmission to the backend server.
+
+The active mode power consumption is approximately 80 mA at 3.3V, enabling extended battery operation from standard USB power banks.
+
+The ESP32-WROOM-32 was selected over alternative microcontroller platforms:
+- Arduino Uno lacks integrated wireless connectivity
+- Raspberry Pi Pico requires external communication module for network connectivity
+- ESP32's integrated Wi-Fi eliminates additional hardware requirement
+
+3.3.5 Circuit Design and Integration
+
+The circuit integrates all sensor modules with the ESP32 microcontroller on a standard solderless breadboard for prototyping. Power is supplied from a USB 5V source, with the ESP32's onboard linear regulator stepping down to 3.3V.
+
+The Keyestudio TDS Meter V1.0 operates at 3.3-5.5V DC and draws 3-6 mA from the supply rail. Its analog output voltage (0-2.3V range) is connected directly to GPIO34 (ADC1 channel 6) without requiring a voltage divider, as the module's output is compatible with the ESP32's 3.3V ADC reference. The module interfaces via XH2.54-3P connector.
+
+The DS18B20 temperature sensor is connected to GPIO4 with a 4.7kΩ pull-up resistor to the 3.3V rail, as required by the 1-Wire bus specification. The DHT22 humidity sensor is connected to GPIO15, with its internal pull-up resistor sufficient for the single-wire protocol.
+
+All sensor modules share a common ground connection to the ESP32 GND pin, ensuring a consistent reference potential across all measurements.
+
+3.3.6 Power Supply Design
+
+The system is powered by a standard USB power bank rated at 5V/2000mAh, providing portable operation independent of mains electricity. The ESP32's onboard linear regulator converts the 5V USB supply to 3.3V.
+
+Current draw during active operation:
+- ESP32: approximately 80 mA at 3.3V during Wi-Fi transmission
+- Conductivity sensor module: approximately 15 mA from the 5V rail
+- DS18B20: approximately 1.5 mA
+- DHT22: approximately 1.5 mA
+
+Total current consumption: approximately 100 mA at 3.3V equivalent. Estimated battery life: approximately 20 hours under continuous operation from a 2000mAh power bank.
+
+HARDWARE COST BREAKDOWN:
+
+Component                              Cost (Rs.)
+ESP32-WROOM-32                         Rs. 450
+Keyestudio TDS Meter V1.0             Rs. 350
+DS18B20 temperature sensor            Rs. 150
+DHT22 humidity sensor                  Rs. 250
+Breadboard, wires, resistors          Rs. 200
+USB power bank                        Rs. 400
+Miscellaneous (cups, labels, distilled water)    Rs. 200
+-------------------------------------------
+Total                                  Rs. 2000
+
+================================================================================
+CHAPTER 6: IMPLEMENTATION
+================================================================================
+
+6.1 HARDWARE AND FIRMWARE IMPLEMENTATION
+
+6.1.1 Component Procurement and Circuit Assembly
+
+All components were procured from local electronics retailers and online marketplaces. The circuit was assembled on a standard 830-point solderless breadboard using 22 AWG jumper wires.
+
+Assembly order:
+1. Power rails connected from the ESP32's 5V and 3.3V pins to the breadboard bus strips
+2. Digital sensors (DS18B20 on GPIO4 with 4.7kΩ pull-up, DHT22 on GPIO15) connected
+3. Analog conductivity sensor connected to GPIO32 (ADC1 channel 4) via a voltage divider (10kΩ and 20kΩ resistors)
+4. All modules connected to a common ground
+
+Continuity testing with a digital multimeter verified all connections before power-on.
+
+6.1.2 Sensor Integration and Initial Testing
+
+Sensor probes were mounted on the breadboard with sufficient spacing to prevent cross-contamination during simultaneous immersion. The conductivity electrode and DS18B20 waterproof probe were arranged to allow both to be fully submerged in a standard 200mL plastic cup.
+
+Power-on testing confirmed that the ESP32 booted correctly and the status LED illuminated. Individual sensor verification:
+- Conductivity sensor tested in tap water (expected range 200-500 uS/cm)
+- DS18B20 reading compared against room temperature
+- DHT22 output verified against ambient conditions
+
+Wi-Fi connectivity was confirmed by observing successful HTTP POST requests to the FastAPI backend.
+
+================================================================================
+RELATED CONTENT FROM OTHER CHAPTERS
+================================================================================
+
+FROM CHAPTER 1 - INTRODUCTION:
+
+The proliferation of commercial off-the-shelf sensor modules and the ESP32 microcontroller has dramatically reduced the cost barrier for electrochemical measurement systems, making field-deployable pharmaceutical screening a practical possibility.
+
+Electrochemical sensing offers a compelling alternative. Conductivity measurement is sensitive to changes in ionic concentration and can detect dilution-induced deviations from a medicine's characteristic electrochemical fingerprint. When combined with low-cost microcontroller platforms and machine learning-based anomaly detection, these measurements enable rapid, portable screening without the need for laboratory infrastructure.
+
+FROM CHAPTER 2 - LITERATURE REVIEW:
+
+2.3.1 Electrochemical Methods
+
+Electrochemical techniques measure electrical properties of solutions that correlate with chemical composition. Conductivity measurement detects changes in ionic concentration, making it sensitive to dilution-based adulteration.
+
+These methods are inherently low-cost, requiring only simple electrodes and basic signal conditioning circuitry, and produce results within seconds. The combination of conductivity and temperature sensing provides a robust, low-maintenance sensor configuration suitable for field deployment, as neither sensor requires consumable reagents or complex calibration procedures.
+
+2.3.2 Low-Cost Sensors and Microcontroller Systems
+
+2.3.2.1 Commercial Off-the-Shelf (COTS) Sensor Availability
+
+The proliferation of COTS sensor modules has dramatically reduced the cost barrier for electrochemical measurement systems. Conductivity sensor modules based on two-electrode cells are available for under $10, while digital temperature sensors such as the DS18B20 provide factory-calibrated readings for under $5.
+
+2.3.2.2 Microcontroller Platforms for Data Acquisition
+
+The ESP32 microcontroller has emerged as a preferred platform for low-cost sensor systems due to its integrated Wi-Fi and Bluetooth capabilities, dual-core processing, and extensive analog-to-digital conversion resources. With 12-bit ADC resolution, up to 18 analog input channels, and built-in Wi-Fi support, the ESP32 can simultaneously sample multiple sensors and transmit data to a backend server without additional communication hardware.
+
+2.3.2.3 Wireless Communication Technologies
+
+Wi-Fi is the preferred wireless protocol for sensor-to-server communication due to its ubiquitous infrastructure availability, high data throughput, and native compatibility with web-based applications.
+
+================================================================================
+END OF P1 ELECTRONICS
+================================================================================

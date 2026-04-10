@@ -1,0 +1,300 @@
+================================================================================
+P4 DRUG & PHARMA - Pharmaceutical Context and Methodology
+================================================================================
+
+================================================================================
+CHAPTER 1: INTRODUCTION
+================================================================================
+
+1.1 BACKGROUND AND MOTIVATION
+
+Pharmaceutical quality assurance is a critical component of public health infrastructure, yet millions of patients worldwide are exposed to substandard and falsified medicines each year.
+
+The World Health Organization estimates that approximately 1 in 10 medical products circulating in low- and middle-income countries is either substandard or falsified, with prevalence rates exceeding 30% in some regions of Africa and Asia.
+
+Liquid pharmaceutical formulations, particularly syrups and suspensions, are among the most vulnerable dosage forms due to the ease with which they can be diluted or adulterated without visible detection.
+
+Unlike tablets and capsules, which require specialized equipment to modify, syrups can be diluted using simple mixing techniques that are difficult to detect visually. The high water content of syrups masks changes in appearance, viscosity, and taste that might otherwise signal tampering.
+
+The supply chain for liquid medicines often involves multiple handling points where adulteration can occur, from manufacturing facilities through wholesale distributors to retail pharmacies.
+
+1.2 PROBLEM STATEMENT
+
+Despite the availability of accurate laboratory methods for pharmaceutical quality testing, there exists a critical gap in affordable, portable screening tools that can be deployed at points of distribution---pharmacies, clinics, and customs checkpoints---where adulterated products enter the supply chain.
+
+Portable field-deployable devices such as the GPHF-Minilab provide thin-layer chromatography kits for screening, but they require consumable reagents that must be replenished and are primarily designed for solid dosage forms.
+
+Handheld NIR and Raman spectrophotometers offer non-contact analysis but remain cost-prohibitive for widespread deployment in low-resource settings, with unit costs exceeding $5,000.
+
+A systematic review of field detection devices found that no single portable technology adequately addresses the need for rapid, low-cost screening of liquid pharmaceutical formulations.
+
+This gap leaves vulnerable populations without practical means of verifying medicine quality before consumption.
+
+1.3 OBJECTIVES
+
+The primary objective is to design, implement, and validate a low-cost electrochemical sensor system for detecting anomalous pharmaceutical syrup samples through multi-sensor fingerprinting and one-class machine learning classification.
+
+Specific objectives:
+1. Characterize the electrochemical response of genuine paracetamol syrup using a multi-sensor array comprising conductivity, temperature, and humidity sensors, and determine the natural variation in sensor fingerprints across different preparation conditions.
+
+2. Develop and train one-class anomaly detection models---specifically Local Outlier Factor (LOF) and One-Class Support Vector Machine (OC-SVM)---capable of distinguishing genuine syrup samples from chemically deviant samples, using only genuine samples for training.
+
+3. Integrate the sensor hardware, ESP32 firmware, Wi-Fi communication, web application, and classification model into a cohesive, portable system that delivers measurement-to-result classification within 2 minutes.
+
+4. Validate system performance through controlled experiments with held-out genuine samples and synthetic anomalous samples, evaluating false positive rates, detection rates, and boundary sensitivity.
+
+1.4 SCOPE AND DELIMITATIONS
+
+This study focuses exclusively on paracetamol syrup as the target medicine, selected for its widespread global use and availability in liquid formulation.
+
+Dilution with distilled water is used not as a proxy for adulteration, but as a controlled method to generate additional data points that enrich the training dataset and provide the anomaly detection model with a broader understanding of natural variation in genuine samples.
+
+The sensor array comprises conductivity, temperature, and humidity modules interfaced with an ESP32 microcontroller. All experiments use a single brand of paracetamol syrup to maintain chemical consistency.
+
+The machine learning framework employs one-class classification using Local Outlier Factor and One-Class SVM models, trained exclusively on genuine samples.
+
+This study does not address tablet formulations, cross-brand variability, identification of specific adulterant types, or clinical validation of detected anomalies.
+
+The pH sensor is intentionally excluded from the system to reduce cost, complexity, and maintenance requirements associated with glass electrode calibration and storage.
+
+The web application serves as the user interface instead of a native smartphone application, enabling cross-platform accessibility.
+
+1.5 SIGNIFICANCE OF THE STUDY
+
+This research contributes to pharmaceutical quality assurance by demonstrating that low-cost electrochemical sensing, combined with one-class machine learning, can serve as a viable screening tool for detecting anomalous pharmaceutical syrup samples.
+
+A system costing under $50 could enable routine quality checks at distribution points in settings where laboratory testing is unavailable, addressing a critical gap identified in systematic reviews of field detection devices.
+
+The one-class classification approach is particularly significant because it requires only genuine samples for training, eliminating the need for access to known adulterated specimens---a practical constraint in most field settings where genuine medicines are readily available but confirmed counterfeits are not.
+
+================================================================================
+CHAPTER 2: LITERATURE REVIEW
+================================================================================
+
+2.1 PHARMACEUTICAL QUALITY AND ADULTERATION
+
+2.1.1 Global Burden of Substandard and Falsified Medicines
+
+The World Health Organization estimates that approximately 1 in 10 medical products in low- and middle-income countries is either substandard or falsified, with some regions in Africa and Asia reporting prevalence rates exceeding 30%.
+
+The WHO Global Surveillance and Monitoring System documented thousands of medical product alerts between 2017 and 2021, with the majority originating from developing regions where regulatory capacity is limited.
+
+The health consequences include treatment failure, disease progression, antimicrobial resistance, and mortality---particularly for essential medicines such as antimalarials and antibiotics.
+
+2.1.2 Types and Mechanisms of Pharmaceutical Adulteration
+
+Pharmaceutical adulteration encompasses several distinct mechanisms:
+
+- Dilution: Reducing the concentration of active pharmaceutical ingredients by adding water or other inert liquids, thereby increasing the volume of sellable product without proportionally increasing active ingredient cost.
+
+- Substitution: Replacing the active ingredient with a cheaper or inert compound.
+
+- Contamination: Introducing harmful substances during manufacturing or storage.
+
+- Degradation: Medicines stored outside recommended temperature or humidity conditions, reducing potency over time.
+
+Each mechanism produces distinct chemical and physical signatures that may be detectable through appropriate analytical methods, though dilution is the most economically motivated and simplest to execute for liquid formulations.
+
+2.1.3 Vulnerability of Liquid Formulations
+
+Liquid pharmaceutical formulations are particularly susceptible to adulteration. Unlike tablets and capsules, which require specialized equipment to modify, syrups can be diluted using simple mixing techniques that are difficult to detect visually.
+
+The high water content of syrups masks changes in appearance, viscosity, and taste that might otherwise signal tampering.
+
+Systematic reviews of field detection devices have identified liquid formulations as an underserved category in portable screening technology.
+
+2.2 PHARMACEUTICAL QUALITY CONTROL METHODS
+
+2.2.1 Chromatographic Techniques
+
+HPLC remains the gold standard for pharmaceutical quality analysis, offering high sensitivity, specificity, and the ability to quantify individual components in complex mixtures. However, HPLC systems cost between $20,000 and $100,000, require trained operators, and produce analysis times of 30 to 60 minutes per sample.
+
+2.2.2 Spectroscopic Techniques
+
+NIR spectroscopy enables rapid, non-contact analysis and has been adapted for portable field devices, with handheld units costing above $5,000. Raman spectroscopy provides molecular fingerprinting capabilities with high specificity but is sensitive to fluorescence interference from excipients in syrup formulations.
+
+2.2.3 Electrochemical Methods
+
+Electrochemical techniques measure electrical properties of solutions that correlate with chemical composition. Conductivity measurement detects changes in ionic concentration, making it sensitive to dilution-based adulteration.
+
+These methods are inherently low-cost, requiring only simple electrodes and basic signal conditioning circuitry, and produce results within seconds.
+
+COMPARISON OF DETECTION METHODS:
+
+Method                  Accuracy    Cost       Portability    Time        Field Use
+HPLC                    High        $$$$       No             30-60 min   No
+GC-MS                  High        $$$$       No             30-60 min   No
+UV-Vis                 Moderate    $$         Limited        5-10 min    Limited
+NIR                    Moderate    $$         Yes            1-2 min     Yes
+Raman                  High        $$         Limited        1-2 min     Limited
+Electrochemical        Moderate    $          Yes            <1 min      Yes
+
+================================================================================
+CHAPTER 4: EXPERIMENTAL METHODOLOGY
+================================================================================
+
+4.1 DRUG SELECTION AND JUSTIFICATION
+
+Paracetamol (N-acetyl-p-aminophenol) was selected as the model drug due to its status as one of the most widely used medicines globally. Its ubiquity makes it a practical and representative choice for developing a generalisable anomaly detection framework applicable in resource-constrained settings.
+
+The syrup formulation (120 mg/5 mL) is particularly relevant as it is the standard paediatric presentation prescribed worldwide, and liquid dosage forms are inherently more vulnerable to adulteration and quality degradation than solid forms.
+
+The syrup formulation is also chemically well-characterised, with a stable composition comprising paracetamol as the active pharmaceutical ingredient and defined excipients including sucrose, propylene glycol, methylparaben, sodium benzoate, and purified water.
+
+This defined excipient profile yields consistent electrochemical signatures that are suitable for conductivity-based sensing.
+
+A single commercial brand was used throughout the study to eliminate inter-brand variability arising from differences in excipient ratios, preservative concentrations, and manufacturing processes.
+
+4.2 CONTAMINATION MODEL
+
+4.2.1 Dilution for Data Generation
+
+In this study, deliberate dilution of paracetamol syrup with distilled water is employed not as a proxy for adulteration, but as a controlled strategy for data generation.
+
+The anomaly detection model requires exposure to a diverse range of genuine sample variations during training in order to learn a robust representation of "normal" behaviour.
+
+By preparing samples at three distinct concentration levels --- 100%, 95%, and 90% syrup by mass --- the training dataset is enriched with additional data points that capture the natural variation inherent in genuine syrup samples under slightly different compositions.
+
+Critically, all diluted samples contain only genuine paracetamol syrup and distilled water, and are therefore labelled "normal" during model training.
+
+4.2.2 Standardized Test Concentration Approach
+
+All samples, whether for training or field testing, are prepared to a fixed total mass of 100 g before measurement. This standardisation ensures that observed deviations in sensor readings reflect genuine chemical abnormalities rather than artefacts of differing sample volumes or sensor immersion depths.
+
+The fixed mass of 100 g was selected during the pilot phase as the minimum volume that fully submerges all sensor active elements while remaining practical for single-use disposable cups.
+
+Three candidate concentration levels were evaluated: 100% (undiluted), 95%, and 90% syrup by mass.
+
+4.2.3 Training Data Concentration Levels
+
+Training data were collected at three concentration levels: 100% (undiluted), 95%, and 90% syrup by mass. All training samples are labelled "normal" regardless of concentration level.
+
+This reflects the one-class classification paradigm, where the model learns the boundary of the normal class without exposure to abnormal examples.
+
+TRAINING DATA CONCENTRATION LEVELS:
+
+Concentration    Syrup (g)    Water (g)    Target Readings
+100%            100          0            >=400
+95%             95           5            >=300
+90%             90           10           >=300
+
+4.3 SAMPLE PREPARATION PROTOCOL
+
+4.3.1 Equipment and Materials
+
+Sample preparation required:
+- Precision digital scale with 0.01 g resolution
+- Pharmacy-grade distilled water as the diluent
+- Sealed bottles of paracetamol syrup (120 mg/5 mL)
+- Disposable transparent plastic cups (200 mL capacity)
+- Plastic stirring rods
+- Adhesive labels with permanent markers
+
+4.3.2 Preparation Procedure
+
+1. Place an empty plastic cup on the precision scale and tare to zero.
+2. Pour paracetamol syrup into the cup until the target syrup mass is reached.
+3. For diluted samples, add the calculated mass of distilled water.
+4. Stir gently with a plastic rod for 30 seconds to ensure homogeneity without introducing air bubbles.
+5. Affix a label indicating concentration level, date, time, and batch number.
+6. Allow the sample to equilibrate at room temperature for 2-3 minutes before measurement.
+
+4.4 SENSOR CALIBRATION
+
+4.4.1 Electrochemical Sensor Calibration
+
+The conductivity sensor was calibrated before each measurement session using a standard solution of known conductivity (1413 uS/cm at 25°C, prepared from analytical-grade KCl).
+
+The sensor was immersed in the standard solution and allowed to stabilise for 30 seconds. The raw ADC reading was recorded, and a calibration factor was computed as the ratio of the known conductivity to the raw reading.
+
+This factor was applied multiplicatively to all subsequent conductivity measurements in that session.
+
+4.4.2 Environmental Sensor Verification
+
+The DS18B20 temperature sensor is factory-calibrated and requires no routine calibration. Verification against a reference mercury thermometer confirmed agreement within ±0.3°C across the range 20°C to 35°C.
+
+The DHT22 humidity sensor was verified against a standalone digital hygrometer and found to agree within ±3% relative humidity.
+
+4.5 MEASUREMENT PROTOCOL
+
+4.5.1 Pre-Measurement Checklist
+
+Before each measurement, the following checks were performed:
+1. Web application connected to the backend server and recording
+2. Conductivity sensor calibrated for the current session
+3. Sample prepared, labelled, and equilibrated at room temperature
+4. Sensor tips rinsed with distilled water and gently dried
+5. Workspace at room temperature with no direct sunlight or air currents
+6. ESP32 powered on and status LED indicating ready state
+
+4.5.2 Measurement Procedure
+
+Sensor tips were fully immersed in the sample, ensuring that the conductivity electrode and DS18B20 probe were completely submerged. After a 10- to 15-second stabilisation period, data collection began.
+
+Readings were collected for a minimum of 60 s at 1 Hz, producing 60 data points per measurement. The real-time graph in the web application was monitored to confirm reading stability.
+
+After 60 s, sensors were removed, rinsed with distilled water, and the session was saved.
+
+4.6 EXPERIMENTAL CONTROLS AND SAFETY
+
+4.6.1 Environmental Conditions and Variability Strategy
+
+All measurements were conducted at ambient room temperature without active climate control. Temperature and humidity were logged with every reading.
+
+Sessions were distributed across morning (08:00-12:00), afternoon (12:00-17:00), and evening (17:00-21:00) time windows to introduce natural environmental variability into the dataset.
+
+Direct sunlight, proximity to heat sources, and high air currents were avoided.
+
+4.6.2 Safety and Handling Procedures
+
+Paracetamol syrup is not hazardous at the quantities used in this study. Sensor tips were rinsed promptly after each measurement with distilled water and stored dry.
+
+Used samples were diluted with water before disposal down the sink. The ESP32 circuit was kept dry, and USB power was used exclusively.
+
+4.7 DATA COLLECTION STRATEGY
+
+4.7.1 Dataset Size and Session Planning
+
+The target dataset comprised a minimum of 1000 readings distributed across the three concentration levels: at least 400 readings at 100%, 300 at 95%, and 300 at 90%.
+
+Data were collected across 15 sessions over a period of 21 days, with sessions distributed across morning, afternoon, and evening time windows.
+
+Each session used a freshly opened bottle of paracetamol syrup to account for inter-bottle variability.
+
+4.7.2 Documentation and Quality Criteria
+
+Each session was documented with: date, time, ambient temperature, syrup batch/lot number, concentration levels measured, number of readings, and any anomalies.
+
+Data quality criteria required a minimum of 60 stable readings per sample, with the first 10 readings discarded as transient settling, yielding approximately 50 usable readings per sample.
+
+================================================================================
+CHAPTER 7: RESULTS AND DISCUSSION
+================================================================================
+
+7.2 DATA COLLECTION RESULTS
+
+7.2.1 Dataset Overview
+
+Dataset Summary:
+
+Statistic                        Value
+Total readings                   1029
+100% concentration readings       428
+95% concentration readings       312
+90% concentration readings       289
+Number of sessions              15
+Date range                       Jan 15 - Feb 5, 2024
+Number of syrup bottles         5
+
+7.2.2 Temporal Stability Analysis
+
+Sensor reading stability over time within a measurement: Coefficient of variation drops from approximately 8% in the first 10 readings to approximately 2% in the remaining 50 readings.
+
+7.2.3 Environmental Conditions Encountered
+
+Temperature range across sessions: 22°C to 30°C
+Humidity range across sessions: 45% to 75%RH
+
+================================================================================
+END OF P4 DRUG & PHARMA
+================================================================================

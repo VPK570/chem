@@ -1,0 +1,114 @@
+================================================================================
+P2 FIRMWARE - Embedded Software and Communication
+================================================================================
+
+================================================================================
+CHAPTER 3: SYSTEM ARCHITECTURE AND DESIGN
+================================================================================
+
+3.2 SYSTEM OVERVIEW
+
+The ESP32 firmware samples all three sensors at 10 Hz, applies a 10-sample moving average filter, and aggregates the smoothed values at 1 Hz. Each aggregated reading is transmitted via Wi-Fi using HTTP POST requests to a FastAPI backend server.
+
+For classification, the server hosts two scikit-learn anomaly detection models trained exclusively on genuine syrup samples. When an operator submits a measurement for analysis, the aggregated sensor features are passed to the loaded models via a REST /predict endpoint.
+
+This end-to-end pipeline, from sample immersion to classified result, operates within two minutes.
+
+3.3.7 Communication Protocol Design
+
+Communication between the ESP32 hardware and the web application backend follows a structured protocol combining HTTP REST for data ingestion and WebSocket for real-time frontend updates.
+
+The ESP32 initiates each measurement session by sending an HTTP POST request to POST /api/sessions, receiving a unique timestamp-based session identifier in response.
+
+The device then begins streaming sensor readings at 1 Hz via HTTP POST to POST /api/readings with a JSON payload of the form: {"session_id": "...", "timestamp": epoch_ms, "conductivity": float, "temperature": float, "humidity": float}.
+
+Additional REST endpoints support application functionality:
+- GET /api/sessions/{id}/readings retrieves historical readings for a specific session
+- POST /api/predict submits aggregated features for anomaly classification
+
+Connection error handling on the ESP32 implements exponential backoff retry logic: upon receiving an HTTP 503 response or experiencing a connection timeout, the device retries after 1 second, doubling the interval with each subsequent failure (2s, 4s) up to a maximum of 30s.
+
+================================================================================
+CHAPTER 6: IMPLEMENTATION
+================================================================================
+
+6.1 HARDWARE AND FIRMWARE IMPLEMENTATION
+
+6.1.3 Firmware Development Environment and Modules
+
+The firmware was developed using the Arduino IDE 2.x with the ESP32 board support package version 2.0.14. Required libraries include OneWire and DallasTemperature for the DS18B20, DHTesp for the DHT22, and the built-in WiFi and HTTPClient libraries for network communication.
+
+The firmware comprises four modules:
+
+1. Sensor Interface Module:
+   Reads the ADC for conductivity at 10 Hz, polls the DS18B20 via 1-Wire protocol, and reads the DHT22 via its single-wire digital interface, computing a 10-sample moving average for 1 Hz aggregated output.
+
+2. Data Acquisition Module:
+   Timestamps each reading and packages it as a JSON object.
+
+3. Wi-Fi/HTTP Module:
+   Connects to the local network and POSTs data to the FastAPI backend at /api/readings every second.
+
+4. Status Indication Module:
+   Controls an onboard LED: solid illumination indicates connected state, blinking indicates active data transmission, and off indicates idle.
+
+6.1.4 Firmware Testing and Performance Optimization
+
+Firmware testing proceeded in three phases:
+
+1. Unit Testing:
+   Verifies each module independently - sensor readings compared against known reference values, Wi-Fi connection tested across multiple networks, HTTP POST payloads validated using a mock server.
+
+2. Integration Testing:
+   Confirms end-to-end data flow from sensor reading through HTTP transmission to database storage.
+
+3. Stress Testing:
+   2-hour continuous operation to identify memory leaks or connection degradation. Wi-Fi drop recovery tested by temporarily disabling the router, confirming that the ESP32 reconnects with exponential backoff (1s, 2s, 4s, max 30s).
+
+Memory optimisation achieved by using static buffers and avoiding dynamic String allocations.
+
+FIRMWARE STATISTICS:
+
+Metric                    Value
+Compiled binary size      ~1.2 MB
+Dynamic RAM usage         ~180 KB
+Lines of code             ~350
+Number of modules         4
+Sampling rate             1 Hz (10 Hz raw, 10-sample average)
+Communication protocol    Wi-Fi / HTTP POST
+
+================================================================================
+CHAPTER 3: SOFTWARE ARCHITECTURE
+================================================================================
+
+3.4 SOFTWARE ARCHITECTURE
+
+3.4.1 Firmware Architecture
+
+The ESP32 firmware follows a modular architecture comprising four distinct components:
+
+The sensor interface module is responsible for reading raw data from all three sensors: the conductivity sensor is sampled via the ESP32's 12-bit ADC, the DS18B20 temperature sensor is read using the Dallas Temperature library implementing the 1-Wire protocol, and the DHT22 humidity sensor is read using the DHT sensor library.
+
+Raw sensor samples are collected at 10 Hz, and a 10-sample moving average filter is applied to produce smoothed 1 Hz aggregated output values, reducing high-frequency noise inherent in low-cost analog sensors.
+
+The data acquisition module timestamps each aggregated reading using the ESP32's internal millisecond counter and packages the values into a JSON-formatted payload containing session identifier, timestamp, conductivity, temperature, and humidity fields.
+
+The Wi-Fi/HTTP module manages the network connection and transmits each aggregated reading to the FastAPI backend server via HTTP POST requests to the /api/readings endpoint at 1 Hz intervals.
+
+A status LED provides visual feedback to the operator: solid illumination indicates an established server connection, rapid blinking indicates active data transmission, and the off state indicates idle or disconnected status.
+
+================================================================================
+RELATED CONTENT FROM OTHER CHAPTERS
+================================================================================
+
+FROM CHAPTER 2 - LITERATURE REVIEW:
+
+2.3.2.3 Wireless Communication Technologies
+
+Wi-Fi is the preferred wireless protocol for sensor-to-server communication in this system due to its ubiquitous infrastructure availability, high data throughput, and native compatibility with web-based applications. The ESP32's integrated Wi-Fi stack supports both station mode (connecting to existing networks) and access point mode (creating a local network), providing deployment flexibility.
+
+MQTT (Message Queuing Telemetry Transport) provides a lightweight publish-subscribe messaging protocol well-suited for IoT sensor data transmission, with minimal overhead and support for quality-of-service guarantees. For real-time data streaming to the web application, WebSocket connections enable bidirectional, low-latency communication between the backend server and the browser frontend.
+
+================================================================================
+END OF P2 FIRMWARE
+================================================================================

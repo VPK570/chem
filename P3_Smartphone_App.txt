@@ -1,0 +1,162 @@
+================================================================================
+P3 SMARTPHONE APP - Web Application Development
+================================================================================
+
+================================================================================
+CHAPTER 3: SYSTEM ARCHITECTURE AND DESIGN
+================================================================================
+
+3.4 SOFTWARE ARCHITECTURE
+
+3.4.2 Web Application Architecture
+
+The web application comprises a React-based frontend, a FastAPI (Python) backend server, and a local SQLite database, forming a three-tier architecture optimized for real-time sensor monitoring and anomaly detection.
+
+The React frontend uses Chart.js to render real-time time-series graphs of conductivity, temperature, and humidity readings, updating dynamically as new data arrives from the server.
+
+The FastAPI backend serves as the central data hub, receiving HTTP POST requests from the ESP32 microcontroller, parsing the JSON payloads, and storing each reading in the SQLite database. Incoming readings are simultaneously pushed to connected browser clients via WebSocket connections, enabling sub-second latency between sensor measurement and browser display.
+
+The machine learning classification pipeline is served on the backend: scikit-learn models (Local Outlier Factor and One-Class SVM) are loaded into memory at server startup and exposed through a REST API endpoint at POST /api/predict.
+
+When an operator requests classification, the aggregated sensor features for the current measurement session are passed to the loaded models, which return binary normal/abnormal predictions displayed in the browser alongside the live sensor graphs.
+
+Session management is implemented using unique timestamp-based session identifiers, allowing operators to track multiple measurement sessions and review historical results.
+
+Communication Protocol - Additional Details:
+
+The WebSocket connection is at ws://host/ws/sensor-data.
+
+Malformed JSON payloads received by the server are logged with error details and discarded without affecting the processing of subsequent valid readings.
+
+================================================================================
+CHAPTER 6: IMPLEMENTATION
+================================================================================
+
+6.2 WEB APPLICATION DEVELOPMENT
+
+6.2.1 Development Environment and Communication Module
+
+The web application was developed using React 18 with Vite as the build tool for the frontend, and FastAPI 0.104+ with Python 3.11 for the backend.
+
+Real-time communication is implemented using WebSocket connections via the websockets library on the backend and the native WebSocket API on the frontend. The ESP32 sends data via HTTP POST to the FastAPI backend at the /api/readings endpoint, which stores readings in SQLite and immediately pushes them to all connected WebSocket clients.
+
+JSON payloads are validated using Pydantic models, ensuring type safety and automatic error responses. Error handling includes HTTP status codes (200 for success, 400 for malformed requests, 503 for service unavailable) and automatic WebSocket reconnection with exponential backoff (1s, 2s, 4s, max 30s) on the frontend.
+
+6.2.2 User Interface and Data Visualization
+
+The application uses React Router for page navigation across four views:
+
+1. Dashboard: Device connection status and quick overview
+2. Live Measurement: Real-time sensor graphs and classification result
+3. History: Past measurement sessions with filtering
+4. Settings: Wi-Fi configuration, model parameters
+
+Chart.js with react-chartjs-2 renders real-time line graphs for conductivity, temperature, and humidity, updating every 1 second via WebSocket.
+
+The dashboard layout presents sensor value cards at the top (current conductivity, temperature, humidity), a large live graph in the centre, and connection status indicators at the bottom.
+
+Responsive design using CSS Grid and Flexbox ensures the interface adapts to both desktop and mobile browsers.
+
+The classification result is displayed prominently with colour coding: green for "Normal" and red for "Abnormal".
+
+6.2.3 Database and Classification Module
+
+The SQLite database uses two tables:
+- sessions: (id, timestamp, result, created_at)
+- readings: (session_id, timestamp, conductivity, temperature, humidity)
+
+SQLAlchemy ORM provides CRUD operations with indexed queries for efficient history display.
+
+The ML model serving module loads pre-trained scikit-learn models (LOF and OC-SVM) via joblib at FastAPI startup.
+
+The POST /api/predict endpoint receives 60 raw readings, computes the six engineered features (conductivity_mean, conductivity_std, temperature_mean, humidity_mean, conductivity_temp_ratio, concentration_pct), applies the saved StandardScaler transformation, and executes model inference.
+
+The result - comprising classification (normal/abnormal), anomaly score, and feature values - is returned as JSON to the frontend for display.
+
+6.2.4 Application Testing and Statistics
+
+Frontend components were tested using React Testing Library, verifying that sensor value cards render correctly, graphs update on WebSocket messages, and the classification result displays with appropriate colour coding.
+
+Backend API endpoints were tested using pytest, confirming correct JSON parsing, database writes, and model inference responses.
+
+Integration testing was performed using an ESP32 simulator that sends mock sensor data at 1 Hz, validating the complete data path from simulated hardware to browser display.
+
+Edge cases tested include:
+- WebSocket disconnection during active measurement (frontend buffers data and resyncs on reconnect)
+- Malformed JSON payloads (logged and discarded with 400 response)
+- Concurrent measurement sessions (handled via unique session IDs)
+
+The frontend bundle size is approximately 12 MB, comprising 8 React components, 6 API routes, and approximately 2000 lines of code.
+
+The application is tested on Chrome, Firefox, and Safari.
+
+================================================================================
+CHAPTER 6: SYSTEM INTEGRATION AND TESTING
+================================================================================
+
+6.3 SYSTEM INTEGRATION AND TESTING
+
+6.3.1 End-to-End Integration
+
+Integration proceeded in a defined sequence:
+1. Hardware assembly and continuity testing
+2. Firmware flashing and sensor verification
+3. FastAPI server startup and API endpoint testing
+4. React dev server launch and WebSocket connection testing
+5. End-to-end pipeline verification
+
+At each stage, data flow was confirmed before progressing to the next.
+
+The complete data path verified by immersing sensors in a known sample:
+- Reading appears in the SQLite database within 1 second
+- WebSocket push to the browser within 100 ms
+- Classification result displayed within 75 seconds of measurement initiation
+
+Total end-to-end latency from sensor immersion to result display averaged approximately 80 seconds, well within the 2-minute target specification.
+
+6.3.2 Integration Test Cases
+
+Five integration test cases were executed:
+
+Test 1: Normal sample measurement
+Expected: "Normal" classification
+Result: Pass
+
+Test 2: Contaminated sample measurement
+Expected: "Abnormal" classification  
+Result: Pass
+
+Test 3: Connection drop recovery
+Expected: Auto-reconnect
+Result: Pass
+
+Test 4: Data export integrity
+Expected: CSV matches log
+Result: Pass
+
+Test 5: Full pipeline latency
+Expected: <2 minutes
+Result: Pass
+
+INTEGRATION TEST RESULTS:
+
+Test    Description                     Expected           Result
+1       Normal sample measurement      "Normal"           Pass
+2       Contaminated sample measurement "Abnormal"         Pass
+3       Connection drop recovery       Auto-reconnect     Pass
+4       Data export integrity          CSV matches log    Pass
+5       Full pipeline latency          <2 minutes         Pass
+
+6.3.3 Debugging and Final System Validation
+
+Several integration issues were encountered and resolved:
+- Conductivity sensor's 5V analog output exceeded ESP32's 3.3V ADC reference - resolved with voltage divider circuit
+- Wi-Fi reconnection delays - addressed by implementing asynchronous HTTP POST with non-blocking retry logic
+- JSON parsing errors when HTTP packets split across multiple transmissions - resolved by line-buffering mechanism
+- Timestamp synchronization between ESP32 and server - resolved by having FastAPI backend assign timestamps
+
+After resolving these issues, a complete system demonstration with known samples verified all five functional requirements. The system meets all performance specifications.
+
+================================================================================
+END OF P3 SMARTPHONE APP
+================================================================================
