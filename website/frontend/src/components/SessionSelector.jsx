@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { useSensor } from '../context/SensorContext'
+import { createSession } from '../api'
 
 export default function SessionSelector() {
   const { activeSessions, selectedSession, setSelectedSession, esp32Status } = useSensor()
+  const [creating, setCreating] = useState(false)
 
   const statusDotColor =
     esp32Status === 'connected' || esp32Status === 'active'
@@ -10,11 +13,41 @@ export default function SessionSelector() {
         ? 'var(--yellow)'
         : 'var(--red)'
 
+  const handleNewSession = async () => {
+    setCreating(true)
+    try {
+      const result = await createSession()
+      setSelectedSession(result.session_id)
+    } catch (e) {
+      console.error('Failed to create session:', e)
+    } finally {
+      setCreating(false)
+    }
+  }
+
   return (
     <div>
-      <label style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
-        Data Source
-      </label>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+        <label style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+          Data Source
+        </label>
+        <button
+          onClick={handleNewSession}
+          disabled={creating}
+          style={{
+            padding: '4px 10px',
+            fontSize: '12px',
+            background: 'var(--blue)',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: creating ? 'not-allowed' : 'pointer',
+            opacity: creating ? 0.6 : 1
+          }}
+        >
+          {creating ? 'Creating...' : '+ New Session'}
+        </button>
+      </div>
       <select
         value={selectedSession || ''}
         onChange={(e) => setSelectedSession(e.target.value || null)}

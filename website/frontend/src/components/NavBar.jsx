@@ -3,6 +3,7 @@ import { fetchStatus } from '../api'
 
 const tabs = [
   { key: 'dashboard', label: 'Dashboard', icon: '🏠' },
+  { key: 'ml', label: 'ML', icon: '🤖' },
   { key: 'logs', label: 'Logs', icon: '📋' },
   { key: 'db', label: 'Database', icon: '🗄️' },
 ]

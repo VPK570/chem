@@ -9,6 +9,7 @@ import logging
 import os
 import json
 import re
+import httpx
 
 from database import engine, Base
 from schemas import (
@@ -18,6 +19,13 @@ from schemas import (
     ReadingResponse,
     LogResponse,
     StatusResponse,
+    PredictRequest,
+    PredictResponse,
+    ControlStartRequest,
+    ControlStartResponse,
+    ControlStatusResponse,
+    ControlStopResponse,
+    CollectionStatusResponse,
 )
 import crud
 from websocket_manager import manager
@@ -103,7 +111,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 @app.post("/api/sessions")
 async def create_session(body: SessionCreate):
-    session_id = await crud.create_session(body.device_id)
+    session_id = await crud.create_session(body.device_id, body.label)
     await log_to_db("INFO", "esp32", f"Session created: {session_id}")
     return {"session_id": session_id}
 
@@ -182,6 +190,14 @@ async def list_tables():
     return {"tables": tables}
 
 
+@app.delete("/api/readings/zero-conductivity")
+async def delete_zero_conductivity_readings():
+    """Delete all readings where conductivity = 0"""
+    deleted_count = await crud.delete_zero_conductivity_readings()
+    await log_to_db("INFO", "system", f"Deleted {deleted_count} readings with conductivity=0")
+    return {"deleted": deleted_count}
+
+
 @app.get("/api/status")
 async def get_status():
     status = await crud.get_esp32_status()
@@ -203,3 +219,248 @@ async def websocket_endpoint(websocket: WebSocket):
     except Exception as e:
         logger.error(f"WebSocket error: {e}")
         await manager.disconnect(websocket)
+
+
+# ============== ML Service Integration ==============
+
+ML_SERVICE_URL = os.environ.get("ML_SERVICE_URL", "http://localhost:8001")
+
+
+@app.get("/api/ml/health")
+async def ml_health_check():
+    """Check if ML service is available"""
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(f"{ML_SERVICE_URL}/health", timeout=5.0)
+            if response.status_code == 200:
+                return response.json()
+            else:
+                return {
+                    "status": "unavailable",
+                    "ml_service_url": ML_SERVICE_URL,
+                    "error": f"ML service returned status {response.status_code}"
+                }
+    except httpx.ConnectError:
+        return {
+            "status": "unavailable",
+            "ml_service_url": ML_SERVICE_URL,
+            "error": "Cannot connect to ML service"
+        }
+    except httpx.TimeoutException:
+        return {
+            "status": "timeout",
+            "ml_service_url": ML_SERVICE_URL,
+            "error": "ML service timed out"
+        }
+
+
+@app.post("/api/predict", response_model=PredictResponse)
+async def predict_anomaly(request: PredictRequest):
+    """
+    Run anomaly detection on sensor readings via ML service.
+    
+    Forwards readings to ML service and returns classification result.
+    Falls back to 'unknown' if ML service is unavailable.
+    """
+    try:
+        async with httpx.AsyncClient() as client:
+            # Convert readings to dict format for ML service
+            readings = [r.model_dump() for r in request.readings]
+            
+            # Build request payload
+            payload = {
+                "readings": readings, 
+                "session_id": request.session_id
+            }
+            
+            # Add dilution or concentration if provided
+            if request.dilution_pct is not None:
+                payload["dilution_pct"] = request.dilution_pct
+            if request.concentration_pct is not None:
+                payload["concentration_pct"] = request.concentration_pct
+            
+            response = await client.post(
+                f"{ML_SERVICE_URL}/api/predict",
+                json=payload,
+                timeout=30.0
+            )
+            
+            if response.status_code == 200:
+                return response.json()
+            elif response.status_code == 503:
+                # ML service not ready
+                logger.warning("ML service not ready, returning unknown")
+                return PredictResponse(
+                    classification="unknown",
+                    features={"error": "ML models not trained"}
+                )
+            else:
+                logger.error(f"ML service error: {response.status_code}")
+                raise HTTPException(
+                    status_code=response.status_code,
+                    detail=f"ML service error: {response.text}"
+                )
+                
+    except httpx.ConnectError:
+        logger.error("Cannot connect to ML service")
+        return PredictResponse(
+            classification="unknown",
+            features={"error": "ML service unavailable"}
+        )
+    except httpx.TimeoutException:
+        logger.error("ML service timeout")
+        return PredictResponse(
+            classification="unknown",
+            features={"error": "ML service timeout"}
+        )
+
+
+@app.post("/api/ml/retrain")
+async def retrain_models():
+    """Trigger model retraining on ML service"""
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                f"{ML_SERVICE_URL}/api/retrain",
+                timeout=120.0  # Training can take time
+            )
+            
+            if response.status_code == 200:
+                return response.json()
+            else:
+                raise HTTPException(
+                    status_code=response.status_code,
+                    detail=f"Retrain failed: {response.text}"
+                )
+                
+    except httpx.ConnectError:
+        raise HTTPException(
+            status_code=503,
+            detail="ML service unavailable"
+        )
+    except httpx.TimeoutException:
+        raise HTTPException(
+            status_code=504,
+            detail="ML service retrain timed out"
+        )
+
+
+@app.get("/api/models/info")
+async def models_info():
+    """Get ML model information"""
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(f"{ML_SERVICE_URL}/api/models/info", timeout=5.0)
+            if response.status_code == 200:
+                return response.json()
+            else:
+                return {
+                    "loaded": False,
+                    "status": "unavailable",
+                    "error": f"ML service returned status {response.status_code}"
+                }
+    except httpx.ConnectError:
+        return {
+            "loaded": False,
+            "status": "unavailable",
+            "error": "Cannot connect to ML service"
+        }
+    except httpx.TimeoutException:
+        return {
+            "loaded": False,
+            "status": "timeout",
+            "error": "ML service timed out"
+        }
+
+
+# ============== ESP32 Control Endpoints ==============
+
+@app.get("/api/control/status")
+async def control_status():
+    """
+    ESP32 polls this endpoint to check for commands.
+    Returns the current command to execute.
+    """
+    command = await crud.get_control_command()
+    return command
+
+
+@app.post("/api/control/start", response_model=ControlStartResponse)
+async def control_start(request: ControlStartRequest):
+    """
+    Start data collection (training or test mode).
+    - Training mode: collects readings with label
+    - Test mode: collects readings and triggers prediction
+    """
+    # Calculate label if dilution provided
+    label = request.label
+    if not label and (request.dilution_pct or request.concentration_pct):
+        conc = request.concentration_pct or (100 - (request.dilution_pct or 0))
+        dil = request.dilution_pct or (100 - (request.concentration_pct or 100))
+        label = f"{conc}% concentration, {dil}% dilution"
+    
+    # Create session for this collection
+    session_id = await crud.create_session(
+        device_id="esp32-001",
+        label=label or f"{request.mode} mode"
+    )
+    
+    # Set command for ESP32
+    command = "start_training" if request.mode == "training" else "start_test"
+    await crud.set_control_command(
+        command=command,
+        mode=request.mode,
+        duration=request.duration,
+        label=label,
+        session_id=session_id
+    )
+    
+    await log_to_db("INFO", "control", f"Started {request.mode} mode: {label}")
+    
+    from datetime import datetime, timezone
+    expected_completion = datetime.now(timezone.utc)
+    from datetime import timedelta
+    expected_completion += timedelta(seconds=request.duration)
+    
+    return ControlStartResponse(
+        status="started",
+        session_id=session_id,
+        mode=request.mode,
+        duration=request.duration,
+        expected_completion=expected_completion
+    )
+
+
+@app.post("/api/control/stop", response_model=ControlStopResponse)
+async def control_stop():
+    """Stop data collection immediately"""
+    await crud.set_control_command(command="stop", mode="idle", duration=0)
+    await crud.clear_control_command()
+    await log_to_db("INFO", "control", "Stopped data collection")
+    
+    return ControlStopResponse(
+        status="stopped",
+        message="Collection stopped successfully"
+    )
+
+
+@app.get("/api/control/collection/status", response_model=CollectionStatusResponse)
+async def collection_status():
+    """Get current collection status"""
+    status = await crud.get_collection_status()
+    
+    # Calculate progress
+    progress = 0
+    if status.get("started_at") and status.get("duration"):
+        from datetime import datetime, timezone
+        started = datetime.fromisoformat(status["started_at"])
+        elapsed = (datetime.now(timezone.utc) - started).total_seconds()
+        progress = min(int(elapsed), status["duration"])
+    
+    return CollectionStatusResponse(
+        is_collecting=status.get("is_collecting", False),
+        mode=status.get("mode"),
+        progress=progress,
+        target_duration=status.get("duration"),
+        readings_collected=progress  # 1 reading per second
+    )

@@ -9,6 +9,7 @@ import AnomalyPlaceholder from './components/AnomalyPlaceholder'
 import NavBar from './components/NavBar'
 import LogsPage from './components/LogsPage'
 import DbExplorer from './components/DbExplorer'
+import MLPage from './components/MLPage'
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState('dashboard')
@@ -41,7 +42,7 @@ export default function App() {
                 <SessionSelector />
                 <SensorCards />
                 <SensorCharts />
-                <AnomalyPlaceholder />
+                <AnomalyPlaceholder onNavigate={setCurrentPage} />
               </div>
               <div>
                 <LogsPanel onViewAll={() => setCurrentPage('logs')} />
@@ -53,6 +54,8 @@ export default function App() {
         {currentPage === 'logs' && <LogsPage />}
         
         {currentPage === 'db' && <DbExplorer />}
+
+        {currentPage === 'ml' && <MLPage />}
       </div>
     </SensorProvider>
   )

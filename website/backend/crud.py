@@ -11,10 +11,10 @@ def _ts_ms():
     return int(datetime.now(timezone.utc).timestamp() * 1000)
 
 
-async def create_session(device_id: str | None = None) -> str:
+async def create_session(device_id: str | None = None, label: str | None = None) -> str:
     session_id = f"sess_{int(time.time() * 1000)}"
     async with SessionLocal() as db:
-        session_obj = Session(id=session_id, device_id=device_id, status="active")
+        session_obj = Session(id=session_id, device_id=device_id, label=label, status="active")
         db.add(session_obj)
         await db.commit()
     return session_id
@@ -24,7 +24,7 @@ async def create_reading(data: ReadingCreate) -> int:
     async with SessionLocal() as db:
         reading = Reading(
             session_id=data.session_id,
-            timestamp=data.timestamp,
+            timestamp=_ts_ms(),  # Use server time instead of ESP32 time
             conductivity=data.conductivity,
             temperature=data.temperature,
             humidity=data.humidity,
@@ -53,7 +53,7 @@ async def get_sessions() -> list[dict]:
         return [
             {
                 "id": r.id,
-                "created_at": r.created_at,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
                 "label": r.label,
                 "status": r.status,
                 "reading_count": r.reading_count,
@@ -79,7 +79,7 @@ async def get_session_readings(
                 "id": r.id,
                 "session_id": r.session_id,
                 "timestamp": r.timestamp,
-                "received_at": r.received_at,
+                "received_at": r.received_at.isoformat() if r.received_at else None,
                 "conductivity": r.conductivity,
                 "temperature": r.temperature,
                 "humidity": r.humidity,
@@ -98,7 +98,7 @@ async def get_logs(limit: int = 100, level_filter: str | None = None) -> list[di
         return [
             {
                 "id": l.id,
-                "created_at": l.created_at,
+                "created_at": l.created_at.isoformat() if l.created_at else None,
                 "level": l.level,
                 "source": l.source,
                 "message": l.message,
@@ -154,7 +154,7 @@ async def update_stale_sessions():
                 | (func.max(Reading.timestamp) < (cutoff.timestamp() * 1000))
             )
         )
-        stale_ids = [r.id for r in result.scalars().all()]
+        stale_ids = result.scalars().all()
         if stale_ids:
             await db.execute(
                 Session.__table__.update()
@@ -194,7 +194,7 @@ async def get_last_readings(limit: int = 10) -> list[dict]:
                 "id": r.id,
                 "session_id": r.session_id,
                 "timestamp": r.timestamp,
-                "received_at": r.received_at,
+                "received_at": r.received_at.isoformat() if r.received_at else None,
                 "conductivity": r.conductivity,
                 "temperature": r.temperature,
                 "humidity": r.humidity,
@@ -234,7 +234,7 @@ async def get_logs_paginated(
         return [
             {
                 "id": l.id,
-                "created_at": l.created_at,
+                "created_at": l.created_at.isoformat() if l.created_at else None,
                 "level": l.level,
                 "source": l.source,
                 "message": l.message,
@@ -296,6 +296,15 @@ async def execute_select(sql: str) -> dict:
         }
 
 
+async def delete_zero_conductivity_readings() -> int:
+    async with SessionLocal() as db:
+        result = await db.execute(
+            text("DELETE FROM readings WHERE conductivity = 0")
+        )
+        await db.commit()
+        return result.rowcount
+
+
 async def get_table_info() -> list[dict]:
     async with SessionLocal() as db:
         result = await db.execute(
@@ -316,3 +325,57 @@ async def get_table_info() -> list[dict]:
             ]
             table_info.append({"name": table_name, "columns": cols})
         return table_info
+
+
+# ── Control State Management ───────────────────────────────────
+
+_control_state = {
+    "command": "none",
+    "mode": None,
+    "duration": 60,
+    "label": None,
+    "started_at": None,
+    "session_id": None,
+    "is_collecting": False
+}
+
+
+async def set_control_command(command: str, mode: str, duration: int, label: str = None, session_id: str = None):
+    """Set the command for ESP32 to execute"""
+    _control_state["command"] = command
+    _control_state["mode"] = mode
+    _control_state["duration"] = duration
+    _control_state["label"] = label
+    _control_state["session_id"] = session_id
+    _control_state["started_at"] = datetime.now(timezone.utc).isoformat() if command != "none" else None
+    _control_state["is_collecting"] = command in ["start_training", "start_test"]
+
+
+async def get_control_command() -> dict:
+    """Get the current command for ESP32 to execute"""
+    return {
+        "command": _control_state["command"],
+        "mode": _control_state.get("mode"),
+        "duration": _control_state.get("duration"),
+        "label": _control_state.get("label"),
+        "started_at": _control_state.get("started_at")
+    }
+
+
+async def clear_control_command():
+    """Clear the command after ESP32 acknowledges"""
+    _control_state["command"] = "none"
+    _control_state["mode"] = None
+    _control_state["label"] = None
+    _control_state["is_collecting"] = False
+
+
+async def get_collection_status() -> dict:
+    """Get current collection status"""
+    return {
+        "is_collecting": _control_state["is_collecting"],
+        "mode": _control_state.get("mode"),
+        "started_at": _control_state.get("started_at"),
+        "duration": _control_state.get("duration"),
+        "session_id": _control_state.get("session_id")
+    }
