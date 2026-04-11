@@ -108,6 +108,16 @@ async def get_logs(limit: int = 100, level_filter: str | None = None) -> list[di
 
 
 async def get_esp32_status() -> dict:
+    # First check the ready signal store (updated by /api/esp/ready)
+    if _esp_status_store:
+        info = list(_esp_status_store.values())[0]
+        return {
+            "esp32_status": info.get("status", "disconnected"),
+            "last_seen_ms": info.get("last_seen_ms"),
+            "active_session_id": None,
+        }
+    
+    # Fallback: check last reading timestamp
     async with SessionLocal() as db:
         result = await db.execute(
             select(Reading.timestamp, Reading.session_id)
@@ -139,6 +149,30 @@ async def get_esp32_status() -> dict:
             "last_seen_ms": last_ts,
             "active_session_id": active_sid,
         }
+
+
+# Simple in-memory ESP status tracking
+_esp_status_store: dict = {}
+
+
+async def update_esp_status(device_id: str, status: str):
+    """Update ESP32 connection status (called on /api/esp/ready)"""
+    _esp_status_store[device_id] = {
+        "status": status,
+        "last_seen_ms": _ts_ms(),
+    }
+
+
+async def get_esp32_status_v2() -> dict:
+    """Get ESP32 status including ready signal"""
+    if not _esp_status_store:
+        return {"esp32_status": "disconnected"}
+    
+    info = list(_esp_status_store.values())[0]
+    return {
+        "esp32_status": info.get("status", "disconnected"),
+        "last_seen_ms": info.get("last_seen_ms"),
+    }
 
 
 async def update_stale_sessions():

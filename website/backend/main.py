@@ -26,6 +26,10 @@ from schemas import (
     ControlStatusResponse,
     ControlStopResponse,
     CollectionStatusResponse,
+    ESPReadyRequest,
+    ESPReadyResponse,
+    CollectionCompleteRequest,
+    CollectionCompleteResponse,
 )
 import crud
 from websocket_manager import manager
@@ -202,6 +206,105 @@ async def delete_zero_conductivity_readings():
 async def get_status():
     status = await crud.get_esp32_status()
     return status
+
+
+@app.post("/api/esp/ready", response_model=ESPReadyResponse)
+async def esp_ready(request: ESPReadyRequest):
+    """
+    ESP32 calls this on boot to signal it's connected and ready.
+    Server stores status and broadcasts via WebSocket.
+    """
+    await crud.update_esp_status(request.device_id, "ready")
+    await log_to_db("INFO", "esp32", f"Device {request.device_id} is ready")
+    await manager.broadcast({"type": "status", "esp32_status": "ready"})
+    return ESPReadyResponse(status="ok", message="Device registered")
+
+
+@app.post("/api/esp/complete", response_model=CollectionCompleteResponse)
+async def collection_complete(request: CollectionCompleteRequest):
+    """
+    ESP32 calls this when test mode collection completes.
+    Server fetches readings, runs prediction, broadcasts results.
+    """
+    session_id = request.session_id
+    await log_to_db("INFO", "esp32", f"Collection complete for session: {session_id}")
+    
+    # Fetch all readings for this session
+    readings = await crud.get_session_readings(session_id, limit=500, offset=0)
+    
+    if not readings:
+        await log_to_db("WARNING", "esp32", f"No readings found for session: {session_id}")
+        return CollectionCompleteResponse(
+            status="error",
+            message="No readings found for session",
+            classification="error"
+        )
+    
+    await log_to_db("INFO", "esp32", f"Running prediction on {len(readings)} readings")
+    
+    # Convert to format expected by ML service
+    sensor_readings = [
+        {
+            "conductivity": r["conductivity"],
+            "temperature": r["temperature"],
+            "humidity": r["humidity"],
+            "timestamp": r["timestamp"]
+        }
+        for r in readings
+    ]
+    
+    # Run prediction via ML service
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                f"{ML_SERVICE_URL}/api/predict",
+                json={
+                    "readings": sensor_readings,
+                    "session_id": session_id
+                },
+                timeout=30.0
+            )
+            
+            if response.status_code == 200:
+                result = response.json()
+                classification = result.get("classification", "unknown")
+                
+                # Broadcast results to all connected clients
+                await manager.broadcast({
+                    "type": "analysis_result",
+                    "session_id": session_id,
+                    "classification": classification,
+                    "details": result
+                })
+                
+                await log_to_db("INFO", "esp32", f"Analysis complete: {classification}")
+                
+                return CollectionCompleteResponse(
+                    status="ok",
+                    message="Analysis complete",
+                    classification=classification
+                )
+            else:
+                await log_to_db("ERROR", "esp32", f"ML service error: {response.status_code}")
+                return CollectionCompleteResponse(
+                    status="error",
+                    message=f"ML service error: {response.status_code}",
+                    classification="error"
+                )
+    except httpx.ConnectError:
+        await log_to_db("ERROR", "esp32", "Cannot connect to ML service")
+        return CollectionCompleteResponse(
+            status="error",
+            message="ML service unavailable",
+            classification="unavailable"
+        )
+    except Exception as e:
+        await log_to_db("ERROR", "esp32", f"Analysis error: {str(e)}")
+        return CollectionCompleteResponse(
+            status="error",
+            message=str(e),
+            classification="error"
+        )
 
 
 @app.websocket("/ws/sensor-data")

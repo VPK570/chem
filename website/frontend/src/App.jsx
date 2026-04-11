@@ -16,13 +16,14 @@ export default function App() {
 
   return (
     <SensorProvider>
-      <div style={{
+      <div className="app-container" style={{
         maxWidth: '1400px',
         margin: '0 auto',
-        padding: '16px',
+        padding: '24px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '16px'
+        gap: '24px',
+        minHeight: '100vh'
       }}>
         <NavBar currentPage={currentPage} setCurrentPage={setCurrentPage} />
         
@@ -32,12 +33,12 @@ export default function App() {
             <div style={{
               display: 'grid',
               gridTemplateColumns: '2fr 1fr',
-              gap: '16px'
+              gap: '24px'
             }}>
               <div style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '16px'
+                gap: '24px'
               }}>
                 <SessionSelector />
                 <SensorCards />

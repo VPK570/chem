@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { fetchStatus, fetchControlStatus, startCollection, stopCollection, fetchCollectionStatus } from '../api'
+import { useSensor } from '../context/SensorContext'
 
 export default function ControlPanel() {
-  const [mode, setMode] = useState('training') // 'training' or 'test'
+  const { analysisResult, setAnalysisResult } = useSensor()
+  const [mode, setMode] = useState('training')
   const [duration, setDuration] = useState(60)
   const [dilution, setDilution] = useState(0)
   const [isCollecting, setIsCollecting] = useState(false)
@@ -16,11 +18,9 @@ export default function ControlPanel() {
   const progressInterval = useRef(null)
 
   useEffect(() => {
-    // Initial load
     loadStatus()
     loadCollectionStatus()
     
-    // Poll for status and collection progress
     const interval = setInterval(() => {
       loadStatus()
       loadCollectionStatus()
@@ -32,6 +32,17 @@ export default function ControlPanel() {
       if (progressInterval.current) clearInterval(progressInterval.current)
     }
   }, [])
+
+  // Handle analysis results from test mode
+  useEffect(() => {
+    if (analysisResult) {
+      setResult(analysisResult)
+      setIsCollecting(false)
+      if (progressInterval.current) {
+        clearInterval(progressInterval.current)
+      }
+    }
+  }, [analysisResult])
 
   async function loadStatus() {
     try {
@@ -47,18 +58,6 @@ export default function ControlPanel() {
       const cs = await fetchCollectionStatus()
       setIsCollecting(cs.is_collecting)
       setProgress(cs.progress || 0)
-      
-      // If collection ended, get result
-      if (!cs.is_collecting && cs.progress > 0) {
-        // Collection completed - this is a good time to refresh
-        if (cs.progress >= (cs.target_duration || 60)) {
-          // Collection complete!
-          if (mode === 'test') {
-            // For test mode, auto-predict
-            // This would be triggered by backend automatically
-          }
-        }
-      }
     } catch (err) {
       console.error('Collection status error:', err)
     }
@@ -82,7 +81,6 @@ export default function ControlPanel() {
         setIsCollecting(true)
         setProgress(0)
         
-        // Start progress tracking
         progressInterval.current = setInterval(() => {
           setProgress(prev => {
             if (prev >= duration) {
@@ -115,91 +113,99 @@ export default function ControlPanel() {
     }
   }
 
-  const isConnected = status.esp32_status === 'connected'
+  const isConnected = status.esp32_status === 'connected' || status.esp32_status === 'ready'
   const isDisabled = !isConnected || loading
 
   return (
-    <div style={{
-      background: 'var(--bg-card)',
-      border: '1px solid var(--border)',
-      borderRadius: '8px',
-      padding: '20px'
-    }}>
-      <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>
-        Sensor Control
+    <div className="glass-card" style={{ padding: '22px' }}>
+      <h3 style={{ 
+        fontSize: '16px', 
+        fontWeight: 600, 
+        marginBottom: '18px',
+        color: 'var(--slate-300)',
+        fontFamily: "'DM Sans', sans-serif"
+      }}>
+        ◆ Sensor Collection
       </h3>
       
       {/* Connection Status */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '8px',
-        marginBottom: '16px',
-        padding: '8px 12px',
-        background: isConnected ? 'rgba(82, 204, 82, 0.1)' : 'rgba(255, 82, 82, 0.1)',
-        borderRadius: '6px'
+        gap: '10px',
+        marginBottom: '18px',
+        padding: '10px 14px',
+        background: isConnected ? 'rgba(52, 211, 153, 0.08)' : 'rgba(248, 113, 113, 0.08)',
+        borderRadius: '10px',
+        border: `1px solid ${isConnected ? 'rgba(52, 211, 153, 0.3)' : 'rgba(248, 113, 113, 0.3)'}`
       }}>
-        <div style={{
-          width: '10px',
-          height: '10px',
-          borderRadius: '50%',
-          background: isConnected ? 'var(--green)' : 'var(--red)'
-        }} />
-        <span style={{ fontSize: '14px', color: isConnected ? 'var(--green)' : 'var(--red)' }}>
-          ESP32: {status.esp32_status}
+        <span className={`status-dot ${isConnected ? 'ready' : 'disconnected'}`} />
+        <span style={{ 
+          fontSize: '14px', 
+          color: isConnected ? 'var(--emerald)' : 'var(--coral)',
+          fontWeight: 500
+        }}>
+          ESP32: {isConnected ? 'READY' : status.esp32_status?.toUpperCase() || 'OFFLINE'}
         </span>
-        {!isConnected && (
-          <span style={{ fontSize: '12px', color: 'var(--text-secondary)', marginLeft: 'auto' }}>
-            Waiting for reconnection...
-          </span>
-        )}
       </div>
 
       {/* Mode Selector */}
-      <div style={{ marginBottom: '16px' }}>
-        <label style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>
+      <div style={{ marginBottom: '18px' }}>
+        <label className="label" style={{ marginBottom: '10px', display: 'block' }}>
           Mode
         </label>
-        <div style={{ display: 'flex', gap: '8px' }}>
+        <div style={{ display: 'flex', gap: '10px' }}>
           <button
             onClick={() => setMode('training')}
             disabled={isCollecting || isDisabled}
             style={{
               flex: 1,
-              padding: '10px 16px',
-              background: mode === 'training' ? 'var(--blue)' : 'var(--bg)',
-              color: mode === 'training' ? 'white' : 'var(--text)',
-              border: `1px solid ${mode === 'training' ? 'var(--blue)' : 'var(--border)'}`,
-              borderRadius: '6px',
+              padding: '12px 16px',
+              background: mode === 'training' ? 'rgba(34, 211, 238, 0.15)' : 'transparent',
+              color: mode === 'training' ? 'var(--cyan)' : 'var(--slate-400)',
+              border: `1px solid ${mode === 'training' ? 'var(--cyan)' : 'var(--glass-border)'}`,
+              borderRadius: '10px',
               cursor: isCollecting || isDisabled ? 'not-allowed' : 'pointer',
-              opacity: isCollecting || isDisabled ? 0.6 : 1
+              opacity: isCollecting || isDisabled ? 0.5 : 1,
+              fontFamily: "'DM Sans', sans-serif",
+              fontWeight: 500,
+              transition: 'all 0.2s ease'
             }}
           >
-            📚 Training
+            ◆ Training
           </button>
           <button
             onClick={() => setMode('test')}
             disabled={isCollecting || isDisabled}
             style={{
               flex: 1,
-              padding: '10px 16px',
-              background: mode === 'test' ? 'var(--blue)' : 'var(--bg)',
-              color: mode === 'test' ? 'white' : 'var(--text)',
-              border: `1px solid ${mode === 'test' ? 'var(--blue)' : 'var(--border)'}`,
-              borderRadius: '6px',
+              padding: '12px 16px',
+              background: mode === 'test' ? 'rgba(251, 191, 36, 0.15)' : 'transparent',
+              color: mode === 'test' ? 'var(--amber)' : 'var(--slate-400)',
+              border: `1px solid ${mode === 'test' ? 'var(--amber)' : 'var(--glass-border)'}`,
+              borderRadius: '10px',
               cursor: isCollecting || isDisabled ? 'not-allowed' : 'pointer',
-              opacity: isCollecting || isDisabled ? 0.6 : 1
+              opacity: isCollecting || isDisabled ? 0.5 : 1,
+              fontFamily: "'DM Sans', sans-serif",
+              fontWeight: 500,
+              transition: 'all 0.2s ease'
             }}
           >
-            🔬 Test / Analyze
+            ◆ Analyze
           </button>
         </div>
       </div>
 
       {/* Duration Slider */}
-      <div style={{ marginBottom: '16px' }}>
-        <label style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>
-          Duration: {duration} seconds
+      <div style={{ marginBottom: '18px' }}>
+        <label style={{ 
+          fontSize: '13px', 
+          color: 'var(--slate-400)', 
+          display: 'block', 
+          marginBottom: '10px',
+          fontFamily: "'DM Sans', sans-serif"
+        }}>
+          Duration: <span className="mono-data" style={{ color: 'var(--cyan)' }}>{duration}</span>s
         </label>
         <input
           type="range"
@@ -212,10 +218,11 @@ export default function ControlPanel() {
           style={{
             width: '100%',
             cursor: isCollecting || isDisabled ? 'not-allowed' : 'pointer',
-            opacity: isCollecting || isDisabled ? 0.6 : 1
+            opacity: isCollecting || isDisabled ? 0.5 : 1,
+            accentColor: 'var(--cyan)'
           }}
         />
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-secondary)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--slate-500)', marginTop: '4px' }}>
           <span>30s</span>
           <span>60s</span>
           <span>90s</span>
@@ -223,26 +230,20 @@ export default function ControlPanel() {
         </div>
       </div>
 
-      {/* Dilution Input (only for training mode) */}
+      {/* Dilution Input */}
       {mode === 'training' && (
-        <div style={{ marginBottom: '16px' }}>
-          <label style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>
+        <div style={{ marginBottom: '18px' }}>
+          <label className="label" style={{ marginBottom: '10px', display: 'block' }}>
             Dilution Level (for labeling)
           </label>
           <select
             value={dilution}
             onChange={(e) => setDilution(parseFloat(e.target.value))}
             disabled={isCollecting || isDisabled}
+            className="glass-input"
             style={{
               width: '100%',
-              padding: '10px 12px',
-              background: 'var(--bg)',
-              border: '1px solid var(--border)',
-              borderRadius: '6px',
-              color: 'var(--text)',
-              fontSize: '14px',
-              cursor: isCollecting || isDisabled ? 'not-allowed' : 'pointer',
-              opacity: isCollecting || isDisabled ? 0.6 : 1
+              cursor: isCollecting || isDisabled ? 'not-allowed' : 'pointer'
             }}
           >
             <option value={0}>0% (Pure syrup - 100% concentration)</option>
@@ -258,31 +259,35 @@ export default function ControlPanel() {
 
       {/* Progress Bar */}
       {isCollecting && (
-        <div style={{ marginBottom: '16px' }}>
+        <div style={{ marginBottom: '18px' }}>
           <div style={{
             display: 'flex',
             justifyContent: 'space-between',
             fontSize: '13px',
-            marginBottom: '4px'
+            marginBottom: '6px',
+            color: 'var(--slate-400)'
           }}>
-            <span>Collecting readings...</span>
-            <span>{progress}s / {duration}s</span>
+            <span>◆ Collecting...</span>
+            <span className="mono-data" style={{ color: 'var(--cyan)' }}>
+              {progress}s / {duration}s
+            </span>
           </div>
           <div style={{
             height: '8px',
-            background: 'var(--bg)',
+            background: 'rgba(10, 14, 23, 0.6)',
             borderRadius: '4px',
             overflow: 'hidden'
           }}>
             <div style={{
               height: '100%',
               width: `${(progress / duration) * 100}%`,
-              background: 'var(--blue)',
-              transition: 'width 1s linear'
+              background: 'linear-gradient(90deg, var(--cyan), var(--blue))',
+              transition: 'width 1s linear',
+              boxShadow: '0 0 12px var(--cyan-glow)'
             }} />
           </div>
-          <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '8px', margin: 0 }}>
-            First 10 seconds will be discarded as transient
+          <p style={{ fontSize: '12px', color: 'var(--slate-500)', marginTop: '8px', margin: 0 }}>
+            First 10 seconds discarded as transient
           </p>
         </div>
       )}
@@ -291,75 +296,81 @@ export default function ControlPanel() {
       <button
         onClick={isCollecting ? handleStop : handleStart}
         disabled={isDisabled}
+        className="glass-button"
         style={{
           width: '100%',
           padding: '14px',
-          background: isCollecting ? 'var(--red)' : (isDisabled ? 'var(--border)' : 'var(--blue)'),
-          color: 'white',
-          border: 'none',
-          borderRadius: '6px',
-          fontSize: '16px',
+          fontSize: '15px',
           fontWeight: 600,
-          cursor: isDisabled ? 'not-allowed' : 'pointer',
-          opacity: isDisabled ? 0.6 : 1,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '8px'
+          gap: '10px',
+          background: isCollecting ? 'var(--coral)' : (isDisabled ? 'var(--slate-500)' : 'var(--cyan)')
         }}
       >
         {loading ? (
-          '⏳ Processing...'
+          '◌ Processing...'
         ) : isCollecting ? (
-          '⏹ Stop Collection'
+          '◼ Stop Collection'
         ) : mode === 'training' ? (
-          '▶ Start Training Collection'
+          '▶ Start Training'
         ) : (
           '▶ Analyze Sample'
         )}
       </button>
 
-      {/* Error Display */}
-      {error && (
-        <div style={{
-          marginTop: '12px',
-          padding: '10px 12px',
-          background: 'rgba(255, 82, 82, 0.15)',
-          borderRadius: '6px',
-          color: 'var(--red)',
-          fontSize: '13px'
-        }}>
-          {error}
-        </div>
-      )}
-
-      {/* Result Display (for test mode) */}
-      {result && (
-        <div style={{
-          marginTop: '16px',
-          padding: '16px',
-          background: result.classification === 'normal' 
-            ? 'rgba(82, 204, 82, 0.15)' 
-            : 'rgba(255, 82, 82, 0.15)',
-          border: `1px solid ${result.classification === 'normal' ? 'var(--green)' : 'var(--red)'}`,
-          borderRadius: '8px'
-        }}>
-          <h4 style={{ 
-            fontSize: '18px', 
-            fontWeight: 600,
-            color: result.classification === 'normal' ? 'var(--green)' : 'var(--red)',
-            margin: '0 0 8px 0'
+        {/* Error Display */}
+        {error && (
+          <div style={{
+            marginTop: '14px',
+            padding: '12px 14px',
+            background: 'rgba(248, 113, 113, 0.1)',
+            borderRadius: '8px',
+            color: 'var(--coral)',
+            fontSize: '13px',
+            fontFamily: "'JetBrains Mono', monospace"
           }}>
-            {result.classification === 'normal' ? '✓ Normal' : '⚠ Abnormal'}
-          </h4>
-          {result.lof_score !== undefined && (
-            <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-              <div>LOF Score: {result.lof_score?.toFixed(3)}</div>
-              <div>OC-SVM Score: {result.ocsvm_score?.toFixed(3)}</div>
+            {error}
+          </div>
+        )}
+
+        {/* Analysis Result Display */}
+        {result && (
+          <div style={{
+            marginTop: '14px',
+            padding: '16px',
+            background: 'rgba(52, 211, 153, 0.1)',
+            borderRadius: '10px',
+            border: '1px solid rgba(52, 211, 153, 0.3)'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+              <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--emerald)' }}>
+                ◆ Analysis Result
+              </span>
+              <button
+                onClick={() => { setResult(null); setAnalysisResult(null) }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--slate-500)',
+                  cursor: 'pointer',
+                  fontSize: '16px'
+                }}
+              >
+                ×
+              </button>
             </div>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
+            <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--cyan)', marginBottom: '6px' }}>
+              {result.classification?.toUpperCase() || 'UNKNOWN'}
+            </div>
+            {result.details && (
+              <div style={{ fontSize: '12px', color: 'var(--slate-400)', fontFamily: "'JetBrains Mono', monospace" }}>
+                Session: {result.session_id?.slice(0, 12)}...
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    )
+  }

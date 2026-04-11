@@ -118,3 +118,25 @@ class CollectionStatusResponse(BaseModel):
     progress: Optional[int] = None  # seconds elapsed
     target_duration: Optional[int] = None
     readings_collected: Optional[int] = None
+
+
+# ── ESP Ready Schemas ───────────────────────────────────────────
+class ESPReadyRequest(BaseModel):
+    device_id: str
+
+
+class ESPReadyResponse(BaseModel):
+    status: str
+    message: str
+
+
+# ── Collection Complete Schemas ─────────────────────────────────
+class CollectionCompleteRequest(BaseModel):
+    session_id: str
+    device_id: str
+
+
+class CollectionCompleteResponse(BaseModel):
+    status: str
+    message: str
+    classification: Optional[str] = None

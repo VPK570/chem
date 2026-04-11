@@ -1,13 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { fetchLogsPaginated } from '../api'
 
-const levelColors = {
-  INFO: 'var(--text-secondary)',
-  WARNING: 'var(--yellow)',
-  ERROR: 'var(--red)',
-  DEBUG: 'var(--blue)'
-}
-
 export default function LogsPage() {
   const [logs, setLogs] = useState([])
   const [total, setTotal] = useState(0)
@@ -52,6 +45,8 @@ export default function LogsPage() {
   const totalPages = Math.ceil(total / limit)
   const currentPage = Math.floor(offset / limit) + 1
 
+  const getLevelClass = (lvl) => lvl || 'INFO'
+
   const exportCsv = () => {
     if (!logs.length) return
     const headers = ['ID', 'Created At', 'Level', 'Source', 'Message']
@@ -73,28 +68,20 @@ export default function LogsPage() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      <div style={{
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {/* Filters */}
+      <div className="glass-card" style={{
         display: 'flex',
         gap: '12px',
         flexWrap: 'wrap',
         alignItems: 'center',
-        padding: '12px',
-        background: 'var(--bg-card)',
-        borderRadius: '8px',
-        border: '1px solid var(--border)'
+        padding: '14px 18px'
       }}>
         <select
           value={level}
           onChange={e => setLevel(e.target.value)}
-          style={{
-            padding: '6px 12px',
-            borderRadius: '6px',
-            border: '1px solid var(--border)',
-            background: 'var(--bg-primary)',
-            color: 'var(--text-primary)',
-            fontSize: '13px'
-          }}
+          className="glass-input"
+          style={{ width: '140px', cursor: 'pointer' }}
         >
           <option value="">All Levels</option>
           <option value="INFO">INFO</option>
@@ -108,29 +95,24 @@ export default function LogsPage() {
           placeholder="Search messages..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          style={{
-            padding: '6px 12px',
-            borderRadius: '6px',
-            border: '1px solid var(--border)',
-            background: 'var(--bg-primary)',
-            color: 'var(--text-primary)',
-            fontSize: '13px',
-            width: '200px'
-          }}
+          className="glass-input"
+          style={{ width: '200px' }}
         />
 
         <label style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '6px',
+          gap: '8px',
           fontSize: '13px',
-          color: 'var(--text-secondary)',
-          cursor: 'pointer'
+          color: 'var(--slate-400)',
+          cursor: 'pointer',
+          fontFamily: "'DM Sans', sans-serif"
         }}>
           <input
             type="checkbox"
             checked={autoRefresh}
             onChange={e => setAutoRefresh(e.target.checked)}
+            style={{ accentColor: 'var(--cyan)' }}
           />
           Auto-refresh
         </label>
@@ -139,83 +121,79 @@ export default function LogsPage() {
           onClick={exportCsv}
           style={{
             marginLeft: 'auto',
-            padding: '6px 12px',
-            borderRadius: '6px',
-            border: '1px solid var(--border)',
+            padding: '8px 16px',
+            borderRadius: '8px',
+            border: '1px solid var(--glass-border)',
             background: 'transparent',
-            color: 'var(--text-secondary)',
+            color: 'var(--slate-400)',
             fontSize: '13px',
-            cursor: 'pointer'
+            cursor: 'pointer',
+            fontFamily: "'DM Sans', sans-serif",
+            transition: 'all 0.2s ease'
+          }}
+          onMouseEnter={(e) => {
+            e.target.style.borderColor = 'var(--cyan)'
+            e.target.style.color = 'var(--cyan)'
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.borderColor = 'var(--glass-border)'
+            e.target.style.color = 'var(--slate-400)'
           }}
         >
           Export CSV
         </button>
       </div>
 
-      <div style={{
-        background: 'var(--bg-card)',
-        borderRadius: '8px',
-        border: '1px solid var(--border)',
-        overflow: 'hidden'
-      }}>
+      {/* Table */}
+      <div className="glass-card" style={{ overflow: 'hidden' }}>
         <div style={{
-          padding: '12px 16px',
-          borderBottom: '1px solid var(--border)',
+          padding: '12px 18px',
+          borderBottom: '1px solid var(--glass-border)',
           fontSize: '13px',
-          color: 'var(--text-secondary)'
+          color: 'var(--slate-400)',
+          fontFamily: "'DM Sans', sans-serif"
         }}>
           Showing {Math.min(offset + 1, total)}–{Math.min(offset + limit, total)} of {total} logs
         </div>
 
-        <div style={{
-          maxHeight: '600px',
-          overflowY: 'auto'
-        }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+        <div style={{ maxHeight: '600px', overflowY: 'auto' }}>
+          <table className="glass-table">
             <thead>
-              <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-secondary)', fontWeight: 500 }}>Timestamp</th>
-                <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-secondary)', fontWeight: 500 }}>Level</th>
-                <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-secondary)', fontWeight: 500 }}>Source</th>
-                <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-secondary)', fontWeight: 500 }}>Message</th>
+              <tr>
+                <th>Timestamp</th>
+                <th>Level</th>
+                <th>Source</th>
+                <th>Message</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={4} style={{ padding: '32px', textAlign: 'center', color: 'var(--text-secondary)' }}>
+                  <td colSpan={4} style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-500)' }}>
                     Loading...
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={4} style={{ padding: '32px', textAlign: 'center', color: 'var(--text-secondary)' }}>
+                  <td colSpan={4} style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-500)' }}>
                     No logs found
                   </td>
                 </tr>
               ) : (
                 logs.map((log, i) => (
-                  <tr key={log.id || i} style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '10px 16px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                  <tr key={log.id || i}>
+                    <td style={{ color: 'var(--slate-500)', whiteSpace: 'nowrap', fontFamily: "'JetBrains Mono', monospace", fontSize: '12px' }}>
                       {log.created_at ? new Date(log.created_at).toLocaleString() : '—'}
                     </td>
-                    <td style={{ padding: '10px 16px' }}>
-                      <span style={{
-                        display: 'inline-block',
-                        padding: '2px 8px',
-                        borderRadius: '4px',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        backgroundColor: levelColors[log.level] || 'var(--text-secondary)',
-                        color: 'var(--bg-primary)'
-                      }}>
+                    <td>
+                      <span className={`level-badge ${getLevelClass(log.level)}`}>
                         {log.level || 'INFO'}
                       </span>
                     </td>
-                    <td style={{ padding: '10px 16px', color: 'var(--text-secondary)' }}>
+                    <td style={{ color: 'var(--slate-500)' }}>
                       {log.source || '—'}
                     </td>
-                    <td style={{ padding: '10px 16px', color: 'var(--text-primary)' }}>
+                    <td style={{ color: 'var(--slate-300)' }}>
                       {log.message || '—'}
                     </td>
                   </tr>
@@ -226,6 +204,7 @@ export default function LogsPage() {
         </div>
       </div>
 
+      {/* Pagination */}
       <div style={{
         display: 'flex',
         gap: '12px',
@@ -235,32 +214,28 @@ export default function LogsPage() {
         <button
           onClick={handlePrev}
           disabled={offset === 0}
+          className="glass-button"
           style={{
             padding: '8px 16px',
-            borderRadius: '6px',
-            border: '1px solid var(--border)',
-            background: offset === 0 ? 'transparent' : 'var(--bg-card)',
-            color: offset === 0 ? 'var(--border)' : 'var(--text-primary)',
-            cursor: offset === 0 ? 'not-allowed' : 'pointer',
-            fontSize: '13px'
+            fontSize: '13px',
+            background: offset === 0 ? 'var(--slate-500)' : 'var(--cyan)',
+            opacity: offset === 0 ? 0.5 : 1
           }}
         >
           Previous
         </button>
-        <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+        <span style={{ fontSize: '13px', color: 'var(--slate-400)', fontFamily: "'DM Sans', sans-serif" }}>
           Page {currentPage} of {totalPages}
         </span>
         <button
           onClick={handleNext}
           disabled={offset + limit >= total}
+          className="glass-button"
           style={{
             padding: '8px 16px',
-            borderRadius: '6px',
-            border: '1px solid var(--border)',
-            background: offset + limit >= total ? 'transparent' : 'var(--bg-card)',
-            color: offset + limit >= total ? 'var(--border)' : 'var(--text-primary)',
-            cursor: offset + limit >= total ? 'not-allowed' : 'pointer',
-            fontSize: '13px'
+            fontSize: '13px',
+            background: offset + limit >= total ? 'var(--slate-500)' : 'var(--cyan)',
+            opacity: offset + limit >= total ? 0.5 : 1
           }}
         >
           Next

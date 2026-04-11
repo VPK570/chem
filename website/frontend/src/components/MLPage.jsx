@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react'
 import { fetchMLHealth, fetchMLInfo, retrainModels, fetchMLStatus } from '../api'
+import { useSensor } from '../context/SensorContext'
 import ControlPanel from './ControlPanel'
 
 export default function MLPage() {
+  const { analysisResult } = useSensor()
   const [health, setHealth] = useState(null)
   const [modelInfo, setModelInfo] = useState(null)
-  const [lastPrediction, setLastPrediction] = useState(null)
   const [retraining, setRetraining] = useState(false)
   const [sessions, setSessions] = useState([])
   const [error, setError] = useState(null)
   
-  // Training parameters
   const [dilutionLevels, setDilutionLevels] = useState([0, 5, 10])
   const [baseConductivity, setBaseConductivity] = useState(1800)
 
@@ -30,7 +30,6 @@ export default function MLPage() {
         setModelInfo(info)
       }
       
-      // Get sessions count
       const sessionsRes = await fetch('/api/sessions').then(r => r.json())
       setSessions(sessionsRes.sessions || [])
     } catch (err) {
@@ -55,50 +54,53 @@ export default function MLPage() {
   const isLoaded = modelInfo?.loaded
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Header */}
-      <div style={{
+      <div className="glass-card" style={{
         display: 'flex',
         justifyContent: 'space-between',
-        alignItems: 'center'
+        alignItems: 'center',
+        padding: '18px 22px'
       }}>
-        <h2 style={{ fontSize: '20px', fontWeight: 600, margin: 0 }}>
-          ML Anomaly Detection
+        <h2 style={{ 
+          fontSize: '20px', 
+          fontWeight: 600, 
+          margin: 0,
+          color: 'var(--slate-200)',
+          fontFamily: "'DM Sans', sans-serif"
+        }}>
+          ◆ Anomaly Detection
         </h2>
         <button
           onClick={handleRetrain}
           disabled={retraining}
+          className="glass-button"
           style={{
             padding: '10px 20px',
-            background: retraining ? 'var(--border)' : 'var(--blue)',
-            color: 'white',
-            border: 'none',
-            borderRadius: '6px',
             fontSize: '14px',
-            cursor: retraining ? 'not-allowed' : 'pointer',
-            opacity: retraining ? 0.7 : 1,
             display: 'flex',
             alignItems: 'center',
             gap: '8px'
           }}
         >
-          {retraining ? '⏳ Retraining...' : '🔄 Retrain Models'}
+          {retraining ? '◌ Training...' : '◆ Retrain Models'}
         </button>
       </div>
 
       {/* Training Parameters */}
-      <div style={{
-        background: 'var(--bg-card)',
-        border: '1px solid var(--border)',
-        borderRadius: '8px',
-        padding: '20px'
-      }}>
-        <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px', color: 'var(--text-secondary)' }}>
+      <div className="glass-card" style={{ padding: '22px' }}>
+        <h3 className="label" style={{ marginBottom: '16px' }}>
           Training Parameters
         </h3>
-        <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '32px', flexWrap: 'wrap' }}>
           <div>
-            <label style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
+            <label style={{ 
+              fontSize: '13px', 
+              color: 'var(--slate-400)', 
+              display: 'block', 
+              marginBottom: '8px',
+              fontFamily: "'DM Sans', sans-serif"
+            }}>
               Dilution Levels (%)
             </label>
             <input
@@ -106,40 +108,32 @@ export default function MLPage() {
               value={dilutionLevels.join(', ')}
               onChange={(e) => setDilutionLevels(e.target.value.split(',').map(n => parseFloat(n.trim()) || 0))}
               placeholder="0, 5, 10"
-              style={{
-                padding: '8px 12px',
-                background: 'var(--bg)',
-                border: '1px solid var(--border)',
-                borderRadius: '6px',
-                color: 'var(--text)',
-                fontSize: '14px',
-                width: '150px'
-              }}
+              className="glass-input"
+              style={{ width: '180px' }}
             />
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px', margin: 0 }}>
-              Comma-separated: 0 = pure, 5 = 5% diluted, etc.
+            <p style={{ fontSize: '12px', color: 'var(--slate-500)', marginTop: '6px', margin: 0 }}>
+              Comma-separated: 0 = pure, 5 = 5% diluted
             </p>
           </div>
           <div>
-            <label style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
+            <label style={{ 
+              fontSize: '13px', 
+              color: 'var(--slate-400)', 
+              display: 'block', 
+              marginBottom: '8px',
+              fontFamily: "'DM Sans', sans-serif"
+            }}>
               Base Conductivity (μS/cm)
             </label>
             <input
               type="number"
               value={baseConductivity}
               onChange={(e) => setBaseConductivity(parseFloat(e.target.value) || 1800)}
-              style={{
-                padding: '8px 12px',
-                background: 'var(--bg)',
-                border: '1px solid var(--border)',
-                borderRadius: '6px',
-                color: 'var(--text)',
-                fontSize: '14px',
-                width: '120px'
-              }}
+              className="glass-input"
+              style={{ width: '140px' }}
             />
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px', margin: 0 }}>
-              Conductivity of 100% concentration syrup
+            <p style={{ fontSize: '12px', color: 'var(--slate-500)', marginTop: '6px', margin: 0 }}>
+              Conductivity of 100% concentration
             </p>
           </div>
         </div>
@@ -147,99 +141,90 @@ export default function MLPage() {
 
       {/* Error */}
       {error && (
-        <div style={{
-          padding: '12px 16px',
-          background: 'rgba(255, 82, 82, 0.15)',
-          border: '1px solid var(--red)',
-          borderRadius: '8px',
-          color: 'var(--red)',
-          fontSize: '14px'
+        <div className="glass-card" style={{
+          padding: '14px 18px',
+          borderLeft: '3px solid var(--coral)'
         }}>
-          Error: {error}
+          <div style={{ color: 'var(--coral)', fontSize: '14px', fontFamily: "'JetBrains Mono', monospace" }}>
+            {error}
+          </div>
         </div>
       )}
 
       {/* Status Row */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
         gap: '16px'
       }}>
         {/* ML Service Status */}
-        <div style={{
-          background: 'var(--bg-card)',
-          border: '1px solid var(--border)',
-          borderRadius: '8px',
-          padding: '20px'
-        }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px', color: 'var(--text-secondary)' }}>
-            ML Service Status
+        <div className="glass-card" style={{ padding: '20px' }}>
+          <h3 className="label" style={{ marginBottom: '16px' }}>
+            ML Service
           </h3>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{
-              width: '12px',
-              height: '12px',
-              borderRadius: '50%',
-              background: isConnected ? 'var(--green)' : 'var(--red)'
-            }} />
-            <span style={{ fontSize: '16px', fontWeight: 500 }}>
+            <span className={`status-dot ${isConnected ? 'ready' : 'disconnected'}`} />
+            <span style={{ 
+              fontSize: '16px', 
+              fontWeight: 500,
+              color: isConnected ? 'var(--emerald)' : 'var(--coral)'
+            }}>
               {isConnected ? 'Connected' : 'Disconnected'}
             </span>
           </div>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '8px', margin: 0 }}>
-            {health?.ml_service_url || 'http://ml-service:8001'}
+          <p style={{ 
+            fontSize: '13px', 
+            color: 'var(--slate-500)', 
+            marginTop: '10px', 
+            margin: 0,
+            fontFamily: "'JetBrains Mono', monospace"
+          }}>
+            {health?.ml_service_url || 'ml-service:8001'}
           </p>
         </div>
 
         {/* Model Info */}
-        <div style={{
-          background: 'var(--bg-card)',
-          border: '1px solid var(--border)',
-          borderRadius: '8px',
-          padding: '20px'
-        }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px', color: 'var(--text-secondary)' }}>
-            Model Information
+        <div className="glass-card" style={{ padding: '20px' }}>
+          <h3 className="label" style={{ marginBottom: '16px' }}>
+            Model Status
           </h3>
           {isLoaded ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Status</span>
-                <span style={{ fontWeight: 500, color: 'var(--green)' }}>Trained</span>
+                <span style={{ color: 'var(--slate-500)' }}>Status</span>
+                <span style={{ fontWeight: 600, color: 'var(--emerald)' }}>Trained</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Trained Date</span>
+                <span style={{ color: 'var(--slate-500)' }}>Trained</span>
                 <span>{modelInfo?.trained_date ? new Date(modelInfo.trained_date).toLocaleDateString() : 'N/A'}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Features</span>
-                <span>{modelInfo?.n_features || 6}</span>
+                <span style={{ color: 'var(--slate-500)' }}>Features</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{modelInfo?.n_features || 6}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>LOF Threshold</span>
-                <span>{modelInfo?.thresholds?.lof?.toFixed(3) || 'N/A'}</span>
+                <span style={{ color: 'var(--slate-500)' }}>LOF Threshold</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", color: 'var(--cyan)' }}>
+                  {modelInfo?.thresholds?.lof?.toFixed(3) || 'N/A'}
+                </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>OC-SVM Threshold</span>
-                <span>{modelInfo?.thresholds?.ocsvm?.toFixed(3) || 'N/A'}</span>
+                <span style={{ color: 'var(--slate-500)' }}>OC-SVM</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", color: 'var(--cyan)' }}>
+                  {modelInfo?.thresholds?.ocsvm?.toFixed(3) || 'N/A'}
+                </span>
               </div>
             </div>
           ) : (
-            <div style={{ textAlign: 'center', padding: '20px 0' }}>
-              <p style={{ color: 'var(--text-secondary)', marginBottom: '12px' }}>
-                Models not trained yet
+            <div style={{ textAlign: 'center', padding: '16px 0' }}>
+              <p style={{ color: 'var(--slate-500)', marginBottom: '14px' }}>
+                No trained models
               </p>
               <button
                 onClick={handleRetrain}
                 disabled={retraining}
-                style={{
-                  padding: '8px 16px',
-                  background: 'var(--blue)',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '6px',
-                  cursor: 'pointer'
-                }}
+                className="glass-button"
+                style={{ padding: '10px 20px' }}
               >
                 Train Models
               </button>
@@ -250,36 +235,29 @@ export default function MLPage() {
 
       {/* Models Available */}
       {isLoaded && modelInfo?.models_available && (
-        <div style={{
-          background: 'var(--bg-card)',
-          border: '1px solid var(--border)',
-          borderRadius: '8px',
-          padding: '20px'
-        }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px', color: 'var(--text-secondary)' }}>
+        <div className="glass-card" style={{ padding: '20px' }}>
+          <h3 className="label" style={{ marginBottom: '16px' }}>
             Available Models
           </h3>
-          <div style={{ display: 'flex', gap: '16px' }}>
+          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
             <div style={{
-              padding: '12px 16px',
-              background: modelInfo.models_available.lof ? 'rgba(82, 204, 82, 0.15)' : 'rgba(255, 82, 82, 0.15)',
-              borderRadius: '6px',
-              border: `1px solid ${modelInfo.models_available.lof ? 'var(--green)' : 'var(--red)'}`
+              padding: '14px 20px',
+              background: modelInfo.models_available.lof ? 'rgba(52, 211, 153, 0.1)' : 'rgba(248, 113, 113, 0.1)',
+              borderRadius: '10px',
+              border: `1px solid ${modelInfo.models_available.lof ? 'var(--emerald)' : 'var(--coral)'}`
             }}>
-              <span style={{ fontWeight: 500 }}>LOF</span>
-              <span style={{ marginLeft: '8px', color: modelInfo.models_available.lof ? 'var(--green)' : 'var(--red)' }}>
-                {modelInfo.models_available.lof ? '✓' : '✗'}
+              <span style={{ fontWeight: 600, color: modelInfo.models_available.lof ? 'var(--emerald)' : 'var(--coral)' }}>
+                LOF {modelInfo.models_available.lof ? '◆' : '○'}
               </span>
             </div>
             <div style={{
-              padding: '12px 16px',
-              background: modelInfo.models_available.ocsvm ? 'rgba(82, 204, 82, 0.15)' : 'rgba(255, 82, 82, 0.15)',
-              borderRadius: '6px',
-              border: `1px solid ${modelInfo.models_available.ocsvm ? 'var(--green)' : 'var(--red)'}`
+              padding: '14px 20px',
+              background: modelInfo.models_available.ocsvm ? 'rgba(52, 211, 153, 0.1)' : 'rgba(248, 113, 113, 0.1)',
+              borderRadius: '10px',
+              border: `1px solid ${modelInfo.models_available.ocsvm ? 'var(--emerald)' : 'var(--coral)'}`
             }}>
-              <span style={{ fontWeight: 500 }}>One-Class SVM</span>
-              <span style={{ marginLeft: '8px', color: modelInfo.models_available.ocsvm ? 'var(--green)' : 'var(--red)' }}>
-                {modelInfo.models_available.ocsvm ? '✓' : '✗'}
+              <span style={{ fontWeight: 600, color: modelInfo.models_available.ocsvm ? 'var(--emerald)' : 'var(--coral)' }}>
+                OC-SVM {modelInfo.models_available.ocsvm ? '◆' : '○'}
               </span>
             </div>
           </div>
@@ -287,59 +265,108 @@ export default function MLPage() {
       )}
 
       {/* Training Data Summary */}
-      <div style={{
-        background: 'var(--bg-card)',
-        border: '1px solid var(--border)',
-        borderRadius: '8px',
-        padding: '20px'
-      }}>
-        <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px', color: 'var(--text-secondary)' }}>
-          Training Data Summary
+      <div className="glass-card" style={{ padding: '20px' }}>
+        <h3 className="label" style={{ marginBottom: '16px' }}>
+          Training Data
         </h3>
-        <div style={{ display: 'flex', gap: '32px' }}>
+        <div style={{ display: 'flex', gap: '40px' }}>
           <div>
-            <span style={{ fontSize: '24px', fontWeight: 600 }}>{sessions.length}</span>
-            <span style={{ marginLeft: '8px', color: 'var(--text-secondary)' }}>Sessions</span>
+            <span className="mono-data" style={{ fontSize: '28px', color: 'var(--cyan)' }}>
+              {sessions.length}
+            </span>
+            <span style={{ marginLeft: '10px', color: 'var(--slate-500)', fontFamily: "'DM Sans', sans-serif" }}>
+              Sessions
+            </span>
           </div>
           <div>
-            <span style={{ fontSize: '24px', fontWeight: 600 }}>
+            <span className="mono-data" style={{ fontSize: '28px', color: 'var(--amber)' }}>
               {sessions.reduce((sum, s) => sum + (s.reading_count || 0), 0)}
             </span>
-            <span style={{ marginLeft: '8px', color: 'var(--text-secondary)' }}>Total Readings</span>
+            <span style={{ marginLeft: '10px', color: 'var(--slate-500)', fontFamily: "'DM Sans', sans-serif" }}>
+              Readings
+            </span>
           </div>
         </div>
         {sessions.length > 0 && (
-          <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>
-              Latest session: {sessions[0]?.id} ({sessions[0]?.reading_count || 0} readings)
+          <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--glass-border)' }}>
+            <p style={{ fontSize: '13px', color: 'var(--slate-500)', margin: 0, fontFamily: "'JetBrains Mono', monospace" }}>
+              Latest: {sessions[0]?.id} ({sessions[0]?.reading_count || 0} readings)
             </p>
           </div>
         )}
       </div>
 
-      {/* Control Panel - Start/Stop Collection */}
+      {/* Control Panel */}
       <ControlPanel />
+
+      {/* Analysis Results - shown after test mode completes */}
+      {analysisResult && (
+        <div className="glass-card" style={{ 
+          padding: '20px',
+          border: '1px solid rgba(52, 211, 153, 0.3)',
+          background: 'rgba(52, 211, 153, 0.05)'
+        }}>
+          <h3 className="label" style={{ marginBottom: '16px', color: 'var(--emerald)' }}>
+            ◆ Latest Analysis Result
+          </h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ color: 'var(--slate-500)' }}>Classification</span>
+              <span style={{ 
+                fontSize: '18px', 
+                fontWeight: 700, 
+                color: analysisResult.classification === 'Normal' ? 'var(--emerald)' : 'var(--coral)'
+              }}>
+                {analysisResult.classification?.toUpperCase() || 'UNKNOWN'}
+              </span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ color: 'var(--slate-500)' }}>Session</span>
+              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px' }}>
+                {analysisResult.session_id}
+              </span>
+            </div>
+            {analysisResult.details && (
+              <>
+                {analysisResult.details.lof_score !== undefined && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--slate-500)' }}>LOF Score</span>
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", color: 'var(--cyan)' }}>
+                      {analysisResult.details.lof_score?.toFixed(4)}
+                    </span>
+                  </div>
+                )}
+                {analysisResult.details.lof_decision && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--slate-500)' }}>LOF Decision</span>
+                    <span style={{ color: analysisResult.details.lof_decision === 'Normal' ? 'var(--emerald)' : 'var(--coral)' }}>
+                      {analysisResult.details.lof_decision}
+                    </span>
+                  </div>
+                )}
+                {analysisResult.details.ocsvm_score !== undefined && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--slate-500)' }}>OC-SVM Score</span>
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", color: 'var(--cyan)' }}>
+                      {analysisResult.details.ocsvm_score?.toFixed(4)}
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Feature Info */}
       {isLoaded && modelInfo?.feature_names && (
-        <div style={{
-          background: 'var(--bg-card)',
-          border: '1px solid var(--border)',
-          borderRadius: '8px',
-          padding: '20px'
-        }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px', color: 'var(--text-secondary)' }}>
-            Features Used
+        <div className="glass-card" style={{ padding: '20px' }}>
+          <h3 className="label" style={{ marginBottom: '14px' }}>
+            Features
           </h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
             {modelInfo.feature_names.map((name, i) => (
-              <span key={i} style={{
-                padding: '6px 12px',
-                background: 'var(--bg)',
-                borderRadius: '4px',
-                fontSize: '13px',
-                fontFamily: 'monospace'
-              }}>
+              <span key={i} className="feature-tag">
                 {name}
               </span>
             ))}
@@ -347,26 +374,23 @@ export default function MLPage() {
         </div>
       )}
 
-      {/* Quick Guide */}
-      <div style={{
-        background: 'var(--bg-card)',
-        border: '1px solid var(--border)',
-        borderRadius: '8px',
-        padding: '20px',
-        fontSize: '14px',
-        color: 'var(--text-secondary)',
-        lineHeight: 1.6
+      {/* How It Works */}
+      <div className="glass-card" style={{ 
+        padding: '20px', 
+        fontSize: '14px', 
+        color: 'var(--slate-400)',
+        lineHeight: 1.7
       }}>
-        <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px', color: 'var(--text)', margin: 0 }}>
+        <h3 className="label" style={{ marginBottom: '14px' }}>
           How It Works
         </h3>
         <ol style={{ margin: 0, paddingLeft: '20px' }}>
-          <li>ESP32 collects sensor readings (conductivity, temperature, humidity)</li>
-          <li>60 readings are aggregated into 7 features including dilution_pct</li>
-          <li>Dilution parameter (0%, 5%, 10%, etc.) trains the model to recognize normal dilution levels</li>
-          <li>LOF and One-Class SVM models classify as Normal or Abnormal</li>
-          <li>Thresholds tuned for FPR &lt; 10% (fewer false alarms)</li>
-          <li>Click "Retrain Models" to update with new data and dilution settings</li>
+          <li style={{ marginBottom: '8px' }}>ESP32 collects sensor readings (conductivity, temperature, humidity)</li>
+          <li style={{ marginBottom: '8px' }}>60 readings → 7 features including dilution_pct</li>
+          <li style={{ marginBottom: '8px' }}>Dilution labels (0%, 5%, 10%) train normal baseline</li>
+          <li style={{ marginBottom: '8px' }}>LOF + OC-SVM classify Normal/Abnormal</li>
+          <li style={{ marginBottom: '8px' }}>Thresholds tuned for FPR &lt; 10%</li>
+          <li>Retrain to update with new training data</li>
         </ol>
       </div>
     </div>

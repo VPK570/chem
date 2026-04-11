@@ -31,10 +31,12 @@ const char *WIFI_SSID = "Krishna's A16";
 const char *WIFI_PASSWORD = "Anme1907";
 
 // ── Backend server ─────────────────────────────────────────────
-const char *SERVER_HOST = "http://10.122.185.139:8000";
+const char *SERVER_HOST = "http://10.29.95.139:8000";
 const char *ENDPOINT_SESSIONS = "/api/sessions";
 const char *ENDPOINT_READINGS = "/api/readings";
 const char *ENDPOINT_CONTROL = "/api/control/status";
+const char *ENDPOINT_READY = "/api/esp/ready";  // NEW: boot ready signal
+const char *ENDPOINT_COMPLETE = "/api/esp/complete";  // Collection complete signal
 
 // ── Hardware pins ──────────────────────────────────────────────
 #define DHT_PIN 4           // GPIO4 — DHT22 data line
@@ -143,6 +145,7 @@ bool sessionActive = false;
 unsigned long lastSampleTime = 0;
 unsigned long lastSendTime = 0;
 unsigned long lastCommandPollTime = 0;
+unsigned long lastReadyTime = 0;  // Heartbeat for READY signal
 unsigned long backoffMs = BACKOFF_INITIAL_MS;
 bool ledState = false;
 
@@ -305,6 +308,46 @@ void applyBackoff() {
   backoffMs = min(backoffMs * 2, (unsigned long)BACKOFF_MAX_MS);
 }
 
+// ── Send ready signal to server on boot ───────────────────────
+bool sendReady() {
+  StaticJsonDocument<128> doc;
+  doc["device_id"] = "esp32-001";
+  String body;
+  serializeJson(doc, body);
+
+  log("READY", "Sending ready signal to server...");
+
+  String response;
+  int code = httpPost(ENDPOINT_READY, body, response);
+
+  if (code == 200 || code == 201) {
+    log("READY", "Server acknowledged device ready");
+    return true;
+  }
+  log("READY", "Server not ready (HTTP " + String(code) + ")");
+  return false;
+}
+
+// ── Signal collection complete to server ──────────────────────
+void signalCollectionComplete(const String &sessionId) {
+  StaticJsonDocument<128> doc;
+  doc["session_id"] = sessionId;
+  doc["device_id"] = "esp32-001";
+  String body;
+  serializeJson(doc, body);
+
+  log("COMPLETE", "Signaling collection complete for: " + sessionId);
+
+  String response;
+  int code = httpPost(ENDPOINT_COMPLETE, body, response);
+
+  if (code == 200 || code == 201) {
+    log("COMPLETE", "Server acknowledged completion");
+  } else {
+    log("COMPLETE", "Server notification failed (HTTP " + String(code) + ")");
+  }
+}
+
 // ── Session management ───────────────────────────────────────
 bool startSession() {
   StaticJsonDocument<128> reqDoc;
@@ -464,9 +507,9 @@ void handleCollection() {
         flushBufferToServer();
         log("TRAINING", "Data saved: " + currentLabel);
       } else if (currentMode == MODE_TESTING) {
-        // Signal backend to predict
-        log("TESTING", "Collection complete, signaling prediction");
-        // TODO: Send signal to backend for prediction
+        // Signal backend to analyze the collected data
+        log("TESTING", "Collection complete, signaling analysis...");
+        signalCollectionComplete(sessionId);
       }
       
       currentMode = MODE_IDLE;
@@ -510,13 +553,13 @@ void setup() {
 
   connectWiFi();
 
-  log("MAIN", "Requesting session from server...");
-  while (!startSession()) {
-    log("MAIN", "Session start failed, retrying...");
-    connectWiFi();
+  // Send ready signal to server (NEW)
+  log("MAIN", "Sending READY signal to server...");
+  while (!sendReady()) {
+    log("MAIN", "Server unreachable, retrying in 3s...");
+    delay(3000);
   }
-  sessionActive = true;
-  log("MAIN", "Ready — entering main loop");
+  log("MAIN", "Server acknowledged. Waiting for commands...");
 }
 
 // ── Loop ───────────────────────────────────────────────────────
@@ -538,6 +581,12 @@ void loop() {
     processCommand();
   }
 
+  // ── 2b. Send READY heartbeat every 30 seconds in IDLE mode ───
+  if (currentMode == MODE_IDLE && now - lastReadyTime >= 30000) {
+    lastReadyTime = now;
+    sendReady();  // Refresh "ready" status with server
+  }
+
   // ── 3. Sample sensors at 10 Hz ───────────────────────────────
   if (now - lastSampleTime >= SAMPLE_INTERVAL_MS) {
     lastSampleTime = now;
@@ -550,28 +599,18 @@ void loop() {
     }
   }
 
-  // ── 4. Handle collection mode ─────────────────────────────────
+  // ── 4. Handle active collection ───────────────────────────
   handleCollection();
 
-  // ── 5. Normal transmission when IDLE ────────────────────────
-  if (currentMode == MODE_IDLE && now - lastSendTime >= SEND_INTERVAL_MS) {
-    lastSendTime = now;
+  // NOTE: Auto-send in IDLE mode has been REMOVED.
+  // ESP now only sends data when explicitly commanded by server.
 
-    if (avgConductivity.ready()) {
-      float cond = avgConductivity.value();
-      float temp = avgTemperature.value();
-      float hum = avgHumidity.value();
-      
-      sendReading(cond, temp, hum);
-    }
-  }
-
-  // ── 6. LED status ───────────────────────────────────────────
+  // ── 5. LED status ───────────────────────────────────────────
   if (WiFi.status() == WL_CONNECTED) {
     if (currentMode == MODE_IDLE) {
-      ledSolid(true);  // Solid = idle and connected
-    } else if (currentMode == MODE_TRAINING || currentMode == MODE_TESTING) {
-      ledFastBlink();  // Fast blink = collecting
+      ledSlowBlink();  // Slow blink = waiting for command from server
+    } else {
+      ledFastBlink();  // Fast blink = actively collecting/sending data
     }
   }
 }

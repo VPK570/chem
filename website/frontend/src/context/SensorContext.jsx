@@ -24,6 +24,7 @@ export function SensorProvider({ children }) {
   const [logs, setLogs] = useState([])
   const [selectedSession, setSelectedSession] = useState(null)
   const [historicalReadings, setHistoricalReadings] = useState([])
+  const [analysisResult, setAnalysisResult] = useState(null)  // NEW: analysis result
 
   const { isConnected, lastMessage } = useWebSocket()
 
@@ -92,7 +93,15 @@ export function SensorProvider({ children }) {
       setLatestReading(lastMessage.data || lastMessage)
       addToChart(lastMessage.data || lastMessage)
     } else if (lastMessage.type === 'status') {
-      setEsp32Status(lastMessage.status || 'unknown')
+      setEsp32Status(lastMessage.esp32_status || lastMessage.status || 'unknown')
+    } else if (lastMessage.type === 'analysis_result') {
+      // NEW: Handle analysis results from test mode
+      setAnalysisResult({
+        session_id: lastMessage.session_id,
+        classification: lastMessage.classification,
+        details: lastMessage.details,
+        timestamp: Date.now()
+      })
     } else if (lastMessage.type === 'history') {
       const readings = lastMessage.readings || lastMessage.data || []
       setHistoricalReadings(readings)
@@ -139,7 +148,9 @@ export function SensorProvider({ children }) {
     setSelectedSession,
     historicalReadings,
     addToChart,
-    isConnected
+    isConnected,
+    analysisResult,
+    setAnalysisResult
   }), [
     latestReading,
     chartData,
@@ -151,7 +162,8 @@ export function SensorProvider({ children }) {
     selectedSession,
     historicalReadings,
     addToChart,
-    isConnected
+    isConnected,
+    analysisResult
   ])
 
   return (

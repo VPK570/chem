@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { fetchStatus } from '../api'
 
 const tabs = [
-  { key: 'dashboard', label: 'Dashboard', icon: '🏠' },
-  { key: 'ml', label: 'ML', icon: '🤖' },
-  { key: 'logs', label: 'Logs', icon: '📋' },
-  { key: 'db', label: 'Database', icon: '🗄️' },
+  { key: 'dashboard', label: 'Dashboard', icon: '◈' },
+  { key: 'ml', label: 'Anomaly', icon: '◆' },
+  { key: 'logs', label: 'Logs', icon: '▤' },
+  { key: 'db', label: 'Data', icon: '▦' },
 ]
 
 export default function NavBar({ currentPage, setCurrentPage }) {
@@ -18,14 +18,11 @@ export default function NavBar({ currentPage, setCurrentPage }) {
   }, [])
 
   return (
-    <div style={{
+    <div className="glass-card" style={{
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      padding: '8px 16px',
-      background: 'var(--bg-card)',
-      borderRadius: '8px',
-      border: '1px solid var(--border)'
+      padding: '12px 20px'
     }}>
       <div style={{ display: 'flex', gap: '4px' }}>
         {tabs.map(tab => (
@@ -33,21 +30,25 @@ export default function NavBar({ currentPage, setCurrentPage }) {
             key={tab.key}
             onClick={() => setCurrentPage(tab.key)}
             style={{
-              padding: '8px 16px',
+              padding: '10px 18px',
               border: 'none',
-              borderRadius: '6px',
-              background: currentPage === tab.key ? 'rgba(88, 166, 255, 0.15)' : 'transparent',
-              color: currentPage === tab.key ? 'var(--blue)' : 'var(--text-secondary)',
+              borderRadius: '10px',
+              background: currentPage === tab.key ? 'rgba(34, 211, 238, 0.12)' : 'transparent',
+              color: currentPage === tab.key ? 'var(--cyan)' : 'var(--slate-400)',
               cursor: 'pointer',
               fontSize: '14px',
               fontWeight: 500,
-              transition: 'all 0.2s',
+              transition: 'all 0.2s ease',
               display: 'flex',
               alignItems: 'center',
-              gap: '6px'
+              gap: '8px',
+              fontFamily: "'DM Sans', sans-serif"
             }}
           >
-            <span>{tab.icon}</span>
+            <span style={{ 
+              color: currentPage === tab.key ? 'var(--cyan)' : 'var(--slate-500)',
+              fontSize: '12px'
+            }}>{tab.icon}</span>
             {tab.label}
           </button>
         ))}
@@ -55,17 +56,14 @@ export default function NavBar({ currentPage, setCurrentPage }) {
       <div style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '8px',
+        gap: '10px',
         fontSize: '13px',
-        color: 'var(--text-secondary)'
+        color: 'var(--slate-400)'
       }}>
-        <span style={{
-          width: '8px',
-          height: '8px',
-          borderRadius: '50%',
-          background: status.esp32_status === 'connected' ? 'var(--green)' : status.esp32_status === 'idle' ? 'var(--yellow)' : 'var(--red)'
-        }} />
-        ESP32: {status.esp32_status}
+        <span className={`status-dot ${status.esp32_status === 'connected' || status.esp32_status === 'ready' ? 'ready' : status.esp32_status === 'idle' ? 'idle' : 'disconnected'}`} />
+        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12px' }}>
+          {status.esp32_status?.toUpperCase() || 'OFFLINE'}
+        </span>
       </div>
     </div>
   )

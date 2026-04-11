@@ -1,0 +1,165 @@
+\contentsline {section}{\numberline {1}Introduction}{5}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Background and Motivation}{5}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Problem Statement}{5}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Objectives}{5}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Scope and Delimitations}{6}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}Significance of the Study}{6}{subsection.1.5}%
+\contentsline {subsection}{\numberline {1.6}Research Contributions}{6}{subsection.1.6}%
+\contentsline {section}{\numberline {2}Literature Review}{7}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Pharmaceutical Quality and Adulteration}{7}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Pharmaceutical Quality Control Methods}{7}{subsection.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.1}Comparison of Detection Methods}{8}{subsubsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.3}Electrochemical Sensing for Pharmaceutical Analysis}{8}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Low-Cost Sensors and Microcontroller Systems}{9}{subsection.2.4}%
+\contentsline {subsubsection}{\numberline {2.4.1}One-Class Classification Algorithms}{9}{subsubsection.2.4.1}%
+\contentsline {subsubsection}{\numberline {2.4.2}Feature Engineering for Sensor Data}{10}{subsubsection.2.4.2}%
+\contentsline {subsubsection}{\numberline {2.4.3}Model Evaluation Metrics for Imbalanced Data}{10}{subsubsection.2.4.3}%
+\contentsline {section}{\numberline {3}System Architecture and Design}{11}{section.3}%
+\contentsline {subsection}{\numberline {3.1}System Overview}{11}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Design Requirements}{12}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Functional Requirements}{12}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}Non-Functional Requirements}{12}{subsubsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.3}Performance Specifications}{12}{subsubsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.3}Hardware Architecture}{12}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}Conductivity Sensor}{12}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}Temperature Sensor}{13}{subsubsection.3.3.2}%
+\contentsline {subsubsection}{\numberline {3.3.3}Humidity Sensor}{13}{subsubsection.3.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.4}Microcontroller Selection and Configuration}{13}{subsubsection.3.3.4}%
+\contentsline {subsubsection}{\numberline {3.3.5}Circuit Design and Integration}{14}{subsubsection.3.3.5}%
+\contentsline {subsubsection}{\numberline {3.3.6}Power Supply Design}{14}{subsubsection.3.3.6}%
+\contentsline {subsection}{\numberline {3.4}Software Architecture}{14}{subsection.3.4}%
+\contentsline {subsubsection}{\numberline {3.4.1}Firmware Architecture}{14}{subsubsection.3.4.1}%
+\contentsline {subsubsection}{\numberline {3.4.2}Web Application Architecture}{15}{subsubsection.3.4.2}%
+\contentsline {subsubsection}{\numberline {3.4.3}Communication Protocol Design}{15}{subsubsection.3.4.3}%
+\contentsline {section}{\numberline {4}System Architecture and Design}{15}{section.4}%
+\contentsline {subsection}{\numberline {4.1}System Overview}{15}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Design Requirements}{16}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Functional Requirements}{16}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Non-Functional Requirements}{16}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}Performance Specifications}{16}{subsubsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.3}Hardware Architecture}{17}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}Conductivity Sensor}{17}{subsubsection.4.3.1}%
+\contentsline {subsubsection}{\numberline {4.3.2}Temperature Sensor}{17}{subsubsection.4.3.2}%
+\contentsline {subsubsection}{\numberline {4.3.3}Humidity Sensor}{17}{subsubsection.4.3.3}%
+\contentsline {subsubsection}{\numberline {4.3.4}Microcontroller Selection and Configuration}{17}{subsubsection.4.3.4}%
+\contentsline {subsubsection}{\numberline {4.3.5}Circuit Design and Integration}{18}{subsubsection.4.3.5}%
+\contentsline {subsubsection}{\numberline {4.3.6}Power Supply Design}{18}{subsubsection.4.3.6}%
+\contentsline {subsection}{\numberline {4.4}Software Architecture}{18}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}Firmware Architecture}{18}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}Web Application Architecture}{19}{subsubsection.4.4.2}%
+\contentsline {subsubsection}{\numberline {4.4.3}Communication Protocol Design}{19}{subsubsection.4.4.3}%
+\contentsline {section}{\numberline {5}Experimental Methodology}{19}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Drug Selection and Justification}{19}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Contamination Model}{20}{subsection.5.2}%
+\contentsline {subsubsection}{\numberline {5.2.1}Dilution for Data Generation}{20}{subsubsection.5.2.1}%
+\contentsline {subsubsection}{\numberline {5.2.2}Standardized Test Concentration Approach}{20}{subsubsection.5.2.2}%
+\contentsline {subsubsection}{\numberline {5.2.3}Training Data Concentration Levels}{20}{subsubsection.5.2.3}%
+\contentsline {subsection}{\numberline {5.3}Sample Preparation Protocol}{20}{subsection.5.3}%
+\contentsline {subsubsection}{\numberline {5.3.1}Equipment and Materials}{20}{subsubsection.5.3.1}%
+\contentsline {subsubsection}{\numberline {5.3.2}Preparation Procedure}{21}{subsubsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.4}Sensor Calibration}{21}{subsection.5.4}%
+\contentsline {subsubsection}{\numberline {5.4.1}Electrochemical Sensor Calibration}{21}{subsubsection.5.4.1}%
+\contentsline {subsubsection}{\numberline {5.4.2}Environmental Sensor Verification}{21}{subsubsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.5}Measurement Protocol}{21}{subsection.5.5}%
+\contentsline {subsubsection}{\numberline {5.5.1}Pre-Measurement Checklist}{21}{subsubsection.5.5.1}%
+\contentsline {subsubsection}{\numberline {5.5.2}Measurement Procedure}{21}{subsubsection.5.5.2}%
+\contentsline {subsection}{\numberline {5.6}Experimental Controls and Safety}{22}{subsection.5.6}%
+\contentsline {subsubsection}{\numberline {5.6.1}Environmental Conditions and Variability Strategy}{22}{subsubsection.5.6.1}%
+\contentsline {subsubsection}{\numberline {5.6.2}Safety and Handling Procedures}{22}{subsubsection.5.6.2}%
+\contentsline {subsection}{\numberline {5.7}Data Collection Strategy}{22}{subsection.5.7}%
+\contentsline {subsubsection}{\numberline {5.7.1}Dataset Size and Session Planning}{22}{subsubsection.5.7.1}%
+\contentsline {subsubsection}{\numberline {5.7.2}Documentation and Quality Criteria}{22}{subsubsection.5.7.2}%
+\contentsline {section}{\numberline {6}Machine Learning Framework}{22}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Dataset Design and Structure}{22}{subsection.6.1}%
+\contentsline {subsubsection}{\numberline {6.1.1}Data Schema}{22}{subsubsection.6.1.1}%
+\contentsline {subsubsection}{\numberline {6.1.2}Labeling Strategy}{22}{subsubsection.6.1.2}%
+\contentsline {subsubsection}{\numberline {6.1.3}Dataset Organization}{23}{subsubsection.6.1.3}%
+\contentsline {subsection}{\numberline {6.2}Data Preprocessing Pipeline}{23}{subsection.6.2}%
+\contentsline {subsubsection}{\numberline {6.2.1}Data Loading and Cleaning}{23}{subsubsection.6.2.1}%
+\contentsline {subsubsection}{\numberline {6.2.2}Range Validation and Outlier Detection}{23}{subsubsection.6.2.2}%
+\contentsline {subsubsection}{\numberline {6.2.3}Transient Removal}{23}{subsubsection.6.2.3}%
+\contentsline {subsection}{\numberline {6.3}Feature Engineering}{23}{subsection.6.3}%
+\contentsline {subsubsection}{\numberline {6.3.1}Temporal Aggregation Strategy}{23}{subsubsection.6.3.1}%
+\contentsline {subsubsection}{\numberline {6.3.2}Feature Extraction}{24}{subsubsection.6.3.2}%
+\contentsline {subsubsection}{\numberline {6.3.3}Temperature Compensation}{24}{subsubsection.6.3.3}%
+\contentsline {subsubsection}{\numberline {6.3.4}Feature Selection}{24}{subsubsection.6.3.4}%
+\contentsline {subsection}{\numberline {6.4}Feature Scaling and Normalization}{24}{subsection.6.4}%
+\contentsline {subsubsection}{\numberline {6.4.1}Scaling Method Selection}{24}{subsubsection.6.4.1}%
+\contentsline {subsubsection}{\numberline {6.4.2}Scaling Implementation and Statistics}{24}{subsubsection.6.4.2}%
+\contentsline {subsection}{\numberline {6.5}Train-Test Split Strategy}{24}{subsection.6.5}%
+\contentsline {subsubsection}{\numberline {6.5.1}Split Methodology}{24}{subsubsection.6.5.1}%
+\contentsline {subsubsection}{\numberline {6.5.2}Split Statistics and Data Leakage Prevention}{25}{subsubsection.6.5.2}%
+\contentsline {subsection}{\numberline {6.6}Anomaly Detection Model Selection}{25}{subsection.6.6}%
+\contentsline {subsubsection}{\numberline {6.6.1}One-Class Classification Framework}{25}{subsubsection.6.6.1}%
+\contentsline {subsubsection}{\numberline {6.6.2}Local Outlier Factor (LOF)}{25}{subsubsection.6.6.2}%
+\contentsline {subsubsection}{\numberline {6.6.3}One-Class SVM}{26}{subsubsection.6.6.3}%
+\contentsline {subsubsection}{\numberline {6.6.4}Statistical Threshold Model}{26}{subsubsection.6.6.4}%
+\contentsline {subsection}{\numberline {6.7}Model Training Pipeline}{26}{subsection.6.7}%
+\contentsline {subsubsection}{\numberline {6.7.1}Training Data Preparation and Hyperparameter Optimization}{26}{subsubsection.6.7.1}%
+\contentsline {subsubsection}{\numberline {6.7.2}Model Training and Persistence}{27}{subsubsection.6.7.2}%
+\contentsline {subsection}{\numberline {6.8}Validation Framework}{27}{subsection.6.8}%
+\contentsline {subsubsection}{\numberline {6.8.1}Validation Objectives and Held-Out Normal Sample Validation}{27}{subsubsection.6.8.1}%
+\contentsline {subsubsection}{\numberline {6.8.2}Synthetic Anomaly Validation}{27}{subsubsection.6.8.2}%
+\contentsline {subsubsection}{\numberline {6.8.3}Boundary Sensitivity Testing}{28}{subsubsection.6.8.3}%
+\contentsline {subsubsection}{\numberline {6.8.4}Limitations of Validation Approach}{28}{subsubsection.6.8.4}%
+\contentsline {subsection}{\numberline {6.9}Evaluation Metrics}{28}{subsection.6.9}%
+\contentsline {subsubsection}{\numberline {6.9.1}Confusion Matrix and Performance Metrics}{28}{subsubsection.6.9.1}%
+\contentsline {subsubsection}{\numberline {6.9.2}ROC Analysis}{29}{subsubsection.6.9.2}%
+\contentsline {subsubsection}{\numberline {6.9.3}Cost-Sensitive Evaluation}{29}{subsubsection.6.9.3}%
+\contentsline {section}{\numberline {7}Implementation}{29}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Hardware and Firmware Implementation}{29}{subsection.7.1}%
+\contentsline {subsubsection}{\numberline {7.1.1}Component Procurement and Circuit Assembly}{29}{subsubsection.7.1.1}%
+\contentsline {subsubsection}{\numberline {7.1.2}Sensor Integration and Initial Testing}{30}{subsubsection.7.1.2}%
+\contentsline {subsubsection}{\numberline {7.1.3}Firmware Development Environment and Modules}{30}{subsubsection.7.1.3}%
+\contentsline {subsubsection}{\numberline {7.1.4}Firmware Testing and Performance Optimization}{30}{subsubsection.7.1.4}%
+\contentsline {subsection}{\numberline {7.2}Web Application Development}{30}{subsection.7.2}%
+\contentsline {subsubsection}{\numberline {7.2.1}Development Environment and Communication Module}{30}{subsubsection.7.2.1}%
+\contentsline {subsubsection}{\numberline {7.2.2}User Interface and Data Visualization}{30}{subsubsection.7.2.2}%
+\contentsline {subsubsection}{\numberline {7.2.3}Database and Classification Module}{31}{subsubsection.7.2.3}%
+\contentsline {subsubsection}{\numberline {7.2.4}Application Testing and Statistics}{31}{subsubsection.7.2.4}%
+\contentsline {subsection}{\numberline {7.3}System Integration and Testing}{31}{subsection.7.3}%
+\contentsline {subsubsection}{\numberline {7.3.1}End-to-End Integration}{31}{subsubsection.7.3.1}%
+\contentsline {subsubsection}{\numberline {7.3.2}Integration Test Cases}{31}{subsubsection.7.3.2}%
+\contentsline {subsubsection}{\numberline {7.3.3}Debugging and Final System Validation}{31}{subsubsection.7.3.3}%
+\contentsline {section}{\numberline {8}Results and Discussion}{32}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Data Collection Results}{32}{subsection.8.1}%
+\contentsline {subsubsection}{\numberline {8.1.1}Dataset Overview}{32}{subsubsection.8.1.1}%
+\contentsline {subsection}{\numberline {8.2}Data Collection Results}{32}{subsection.8.2}%
+\contentsline {subsubsection}{\numberline {8.2.1}Temporal Stability Analysis}{32}{subsubsection.8.2.1}%
+\contentsline {subsubsection}{\numberline {8.2.2}Environmental Conditions Encountered}{32}{subsubsection.8.2.2}%
+\contentsline {subsection}{\numberline {8.3}Exploratory Data Analysis}{33}{subsection.8.3}%
+\contentsline {subsubsection}{\numberline {8.3.1}Feature Distribution Analysis}{33}{subsubsection.8.3.1}%
+\contentsline {subsubsection}{\numberline {8.3.2}Correlation Analysis}{33}{subsubsection.8.3.2}%
+\contentsline {subsubsection}{\numberline {8.3.3}Multivariate Visualization}{34}{subsubsection.8.3.3}%
+\contentsline {subsection}{\numberline {8.4}Model Training Results}{34}{subsection.8.4}%
+\contentsline {subsubsection}{\numberline {8.4.1}Local Outlier Factor (LOF) Model}{34}{subsubsection.8.4.1}%
+\contentsline {subsubsection}{\numberline {8.4.2}One-Class SVM Model}{35}{subsubsection.8.4.2}%
+\contentsline {subsubsection}{\numberline {8.4.3}Statistical Threshold Model}{35}{subsubsection.8.4.3}%
+\contentsline {subsubsection}{\numberline {8.4.4}Model Comparison}{35}{subsubsection.8.4.4}%
+\contentsline {subsection}{\numberline {8.5}Validation Testing Results}{36}{subsection.8.5}%
+\contentsline {subsubsection}{\numberline {8.5.1}Normal Sample Validation}{36}{subsubsection.8.5.1}%
+\contentsline {subsubsection}{\numberline {8.5.2}Synthetic Anomaly Detection}{36}{subsubsection.8.5.2}%
+\contentsline {subsection}{\numberline {8.6}Application Performance}{37}{subsection.8.6}%
+\contentsline {subsubsection}{\numberline {8.6.1}User Experience Assessment}{37}{subsubsection.8.6.1}%
+\contentsline {subsection}{\numberline {8.7}User Experience Assessment}{37}{subsection.8.7}%
+\contentsline {subsection}{\numberline {8.8}Discussion}{38}{subsection.8.8}%
+\contentsline {subsubsection}{\numberline {8.8.1}Comparison with Existing Methods}{38}{subsubsection.8.8.1}%
+\contentsline {subsubsection}{\numberline {8.8.2}Practical Implications}{39}{subsubsection.8.8.2}%
+\contentsline {subsubsection}{\numberline {8.8.3}Strengths of the Approach}{39}{subsubsection.8.8.3}%
+\contentsline {subsubsection}{\numberline {8.8.4}Limitations and Challenges}{39}{subsubsection.8.8.4}%
+\contentsline {subsubsection}{\numberline {8.8.5}Sources of Uncertainty}{40}{subsubsection.8.8.5}%
+\contentsline {subsubsection}{\numberline {8.8.6}Lessons Learned}{40}{subsubsection.8.8.6}%
+\contentsline {section}{\numberline {9}Conclusion and Future Work}{40}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Summary of Work}{40}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Key Findings and Contributions}{40}{subsection.9.2}%
+\contentsline {subsubsection}{\numberline {9.2.1}Technical Contributions}{40}{subsubsection.9.2.1}%
+\contentsline {subsubsection}{\numberline {9.2.2}Performance Achievements}{41}{subsubsection.9.2.2}%
+\contentsline {subsubsection}{\numberline {9.2.3}Validation Outcomes}{41}{subsubsection.9.2.3}%
+\contentsline {subsection}{\numberline {9.3}Limitations of Current Work}{41}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Recommendations for Future Work}{41}{subsection.9.4}%
+\contentsline {subsubsection}{\numberline {9.4.1}Hardware and Algorithm Improvements}{41}{subsubsection.9.4.1}%
+\contentsline {subsubsection}{\numberline {9.4.2}Extended Validation and Feature Additions}{42}{subsubsection.9.4.2}%
+\contentsline {subsubsection}{\numberline {9.4.3}Application Expansion}{42}{subsubsection.9.4.3}%
+\contentsline {subsection}{\numberline {9.5}Broader Impact and Vision}{42}{subsection.9.5}%
+\contentsline {subsection}{\numberline {9.6}Concluding Remarks}{42}{subsection.9.6}%
+\contentsline {section}{\numberline {A}Detailed Circuit Diagrams}{43}{appendix.A}%

@@ -1,31 +1,40 @@
 export default function AnomalyPlaceholder({ onNavigate }) {
   return (
-    <div style={{
-      background: 'var(--bg-card)',
-      border: '1px solid var(--border)',
-      borderRadius: '8px',
-      padding: '24px'
-    }}>
-      <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '8px' }}>
-        Anomaly Detection
+    <div 
+      className="glass-card" 
+      style={{ padding: '24px' }}
+      onClick={() => onNavigate && onNavigate('ml')}
+    >
+      <h3 style={{ 
+        fontSize: '16px', 
+        fontWeight: 600, 
+        marginBottom: '10px',
+        color: 'var(--slate-300)',
+        fontFamily: "'DM Sans', sans-serif"
+      }}>
+        ◆ Anomaly Detection
       </h3>
-      <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '16px', lineHeight: 1.6 }}>
-        Machine learning-powered anomaly detection for pharmaceutical syrup quality screening.
-        Configure training parameters and analyze samples.
+      <p style={{ 
+        fontSize: '14px', 
+        color: 'var(--slate-400)', 
+        marginBottom: '18px', 
+        lineHeight: 1.6
+      }}>
+        ML-powered quality screening for pharmaceutical syrup.
+        Configure parameters and analyze samples.
       </p>
       <button
-        onClick={() => onNavigate && onNavigate('ml')}
+        onClick={(e) => { e.stopPropagation(); onNavigate && onNavigate('ml') }}
+        className="glass-button"
         style={{
           padding: '10px 20px',
-          background: 'var(--blue)',
-          color: 'white',
-          border: 'none',
-          borderRadius: '6px',
           fontSize: '14px',
-          cursor: 'pointer'
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px'
         }}
       >
-        Open ML Panel →
+        Open Panel →
       </button>
     </div>
   )

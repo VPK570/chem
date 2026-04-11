@@ -1,12 +1,5 @@
 import { useSensor } from '../context/SensorContext'
 
-const levelColors = {
-  INFO: 'var(--text-secondary)',
-  WARNING: 'var(--yellow)',
-  ERROR: 'var(--red)',
-  DEBUG: 'var(--blue)'
-}
-
 export default function LogsPanel({ onViewAll }) {
   const { logs } = useSensor()
 
@@ -16,44 +9,42 @@ export default function LogsPanel({ onViewAll }) {
     return d.toLocaleTimeString()
   }
 
+  const getLevelClass = (level) => {
+    return level || 'INFO'
+  }
+
   return (
-    <div style={{
-      background: 'var(--bg-card)',
-      border: '1px solid var(--border)',
-      borderRadius: '8px',
-      overflow: 'hidden'
-    }}>
+    <div className="glass-card" style={{ overflow: 'hidden' }}>
       <div style={{
-        padding: '12px 16px',
-        borderBottom: '1px solid var(--border)',
+        padding: '14px 18px',
+        borderBottom: '1px solid var(--glass-border)',
         fontSize: '14px',
-        fontWeight: 600
+        fontWeight: 600,
+        color: 'var(--slate-300)',
+        fontFamily: "'DM Sans', sans-serif"
       }}>
         System Logs
       </div>
-<div style={{
-          maxHeight: '450px',
-          overflowY: 'auto',
-          fontFamily: 'monospace',
-          fontSize: '12px'
-        }}>
-        <table style={{
-          width: '100%',
-          borderCollapse: 'collapse'
-        }}>
+      <div style={{
+        maxHeight: '450px',
+        overflowY: 'auto',
+        fontFamily: "'JetBrains Mono', monospace",
+        fontSize: '12px'
+      }}>
+        <table className="glass-table">
           <thead>
-            <tr style={{ borderBottom: '1px solid var(--border)' }}>
-              <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-secondary)', fontWeight: 500 }}>Time</th>
-              <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-secondary)', fontWeight: 500 }}>Level</th>
-              <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-secondary)', fontWeight: 500 }}>Source</th>
-              <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-secondary)', fontWeight: 500 }}>Message</th>
+            <tr>
+              <th>Time</th>
+              <th>Level</th>
+              <th>Source</th>
+              <th>Message</th>
             </tr>
           </thead>
           <tbody>
             {logs.length === 0 ? (
               <tr>
-                <td colSpan={4} style={{ padding: '16px', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                  No logs
+                <td colSpan={4} style={{ padding: '24px', textAlign: 'center', color: 'var(--slate-500)' }}>
+                  No logs yet
                 </td>
               </tr>
             ) : (
@@ -61,30 +52,21 @@ export default function LogsPanel({ onViewAll }) {
                 <tr
                   key={log.id || i}
                   style={{
-                    borderBottom: '1px solid var(--border)',
                     animation: log.level === 'ERROR' && i < 3 ? 'flash-error 1s ease-out' : 'none'
                   }}
                 >
-                  <td style={{ padding: '6px 12px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                  <td style={{ color: 'var(--slate-500)', whiteSpace: 'nowrap' }}>
                     {formatTimestamp(log.timestamp || log.time || log.created_at)}
                   </td>
-                  <td style={{ padding: '6px 12px' }}>
-                    <span style={{
-                      display: 'inline-block',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      backgroundColor: levelColors[log.level] || 'var(--text-secondary)',
-                      color: 'var(--bg-primary)'
-                    }}>
+                  <td>
+                    <span className={`level-badge ${getLevelClass(log.level)}`}>
                       {log.level || 'INFO'}
                     </span>
                   </td>
-                  <td style={{ padding: '6px 12px', color: 'var(--text-secondary)' }}>
+                  <td style={{ color: 'var(--slate-500)' }}>
                     {log.source || '—'}
                   </td>
-                  <td style={{ padding: '6px 12px', color: 'var(--text-primary)' }}>
+                  <td style={{ color: 'var(--slate-300)' }}>
                     {log.message || '—'}
                   </td>
                 </tr>
@@ -94,8 +76,8 @@ export default function LogsPanel({ onViewAll }) {
         </table>
       </div>
       <div style={{
-        padding: '8px 12px',
-        borderTop: '1px solid var(--border)',
+        padding: '10px 14px',
+        borderTop: '1px solid var(--glass-border)',
         textAlign: 'right'
       }}>
         <button
@@ -103,16 +85,23 @@ export default function LogsPanel({ onViewAll }) {
           style={{
             background: 'none',
             border: 'none',
-            color: 'var(--blue)',
+            color: 'var(--cyan)',
             fontSize: '13px',
             cursor: 'pointer',
+            fontFamily: "'DM Sans', sans-serif",
+            fontWeight: 500,
             display: 'flex',
             alignItems: 'center',
-            gap: '4px',
-            marginLeft: 'auto'
+            gap: '6px',
+            marginLeft: 'auto',
+            padding: '6px 12px',
+            borderRadius: '6px',
+            transition: 'all 0.2s ease'
           }}
+          onMouseEnter={(e) => e.target.style.background = 'rgba(34, 211, 238, 0.1)'}
+          onMouseLeave={(e) => e.target.style.background = 'transparent'}
         >
-          View all logs →
+          View all logs <span style={{ fontSize: '10px' }}>→</span>
         </button>
       </div>
     </div>

@@ -8,19 +8,19 @@ export default function SensorCards() {
       label: 'Conductivity',
       value: latestReading?.conductivity,
       unit: 'mS/cm',
-      color: 'var(--blue)'
+      color: 'var(--cyan)'
     },
     {
       label: 'Temperature',
       value: latestReading?.temperature,
       unit: '°C',
-      color: 'var(--yellow)'
+      color: 'var(--amber)'
     },
     {
       label: 'Humidity',
       value: latestReading?.humidity,
       unit: '%',
-      color: 'var(--green)'
+      color: 'var(--emerald)'
     }
   ]
 
@@ -31,20 +31,34 @@ export default function SensorCards() {
       gap: '16px'
     }}>
       {cards.map(card => (
-        <div key={card.label} style={{
-          background: 'var(--bg-card)',
-          border: '1px solid var(--border)',
-          borderRadius: '8px',
-          padding: '20px',
-          textAlign: 'center'
-        }}>
-          <div style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+        <div 
+          key={card.label} 
+          className="glass-card"
+          style={{
+            padding: '24px',
+            textAlign: 'center',
+            cursor: 'default'
+          }}
+        >
+          <div className="label" style={{ marginBottom: '12px' }}>
             {card.label}
           </div>
-          <div style={{ fontSize: '36px', fontWeight: 700, color: card.color, fontFamily: 'monospace' }}>
+          <div 
+            className="mono-data" 
+            style={{ 
+              fontSize: '40px', 
+              color: card.color,
+              textShadow: `0 0 30px ${card.color}40`
+            }}
+          >
             {card.value !== undefined && card.value !== null ? card.value.toFixed(2) : '—'}
           </div>
-          <div style={{ fontSize: '14px', color: 'var(--text-secondary)', marginTop: '4px' }}>
+          <div style={{ 
+            fontSize: '14px', 
+            color: 'var(--slate-500)', 
+            marginTop: '8px',
+            fontFamily: "'DM Sans', sans-serif"
+          }}>
             {card.unit}
           </div>
         </div>

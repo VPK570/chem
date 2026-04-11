@@ -6,12 +6,11 @@ export default function SessionSelector() {
   const { activeSessions, selectedSession, setSelectedSession, esp32Status } = useSensor()
   const [creating, setCreating] = useState(false)
 
-  const statusDotColor =
-    esp32Status === 'connected' || esp32Status === 'active'
-      ? 'var(--green)'
-      : esp32Status === 'idle' || esp32Status === 'waiting'
-        ? 'var(--yellow)'
-        : 'var(--red)'
+  const getStatusClass = () => {
+    if (esp32Status === 'connected' || esp32Status === 'active' || esp32Status === 'ready') return 'ready'
+    if (esp32Status === 'idle' || esp32Status === 'waiting') return 'idle'
+    return 'disconnected'
+  }
 
   const handleNewSession = async () => {
     setCreating(true)
@@ -26,56 +25,58 @@ export default function SessionSelector() {
   }
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-        <label style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+    <div className="glass-card" style={{ padding: '16px 18px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+        <label style={{ 
+          fontSize: '13px', 
+          color: 'var(--slate-400)',
+          fontFamily: "'DM Sans', sans-serif",
+          fontWeight: 500,
+          textTransform: 'uppercase',
+          letterSpacing: '0.5px'
+        }}>
           Data Source
         </label>
+        <span className={`status-dot ${getStatusClass()}`} style={{ width: '8px', height: '8px' }} />
+      </div>
+      <div style={{ display: 'flex', gap: '12px' }}>
+        <select
+          value={selectedSession || ''}
+          onChange={(e) => setSelectedSession(e.target.value || null)}
+          className="glass-input"
+          style={{
+            flex: 1,
+            cursor: 'pointer',
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: '13px'
+          }}
+        >
+          <option value="">
+            ◉ Live Data
+          </option>
+          {activeSessions.map(session => {
+            const id = typeof session === 'string' ? session : session.id || session.session_id
+            const label = typeof session === 'string' ? session : session.label || session.name || id
+            return (
+              <option key={id} value={id}>
+                {id} — {label}
+              </option>
+            )
+          })}
+        </select>
         <button
           onClick={handleNewSession}
           disabled={creating}
+          className="glass-button"
           style={{
-            padding: '4px 10px',
-            fontSize: '12px',
-            background: 'var(--blue)',
-            color: '#fff',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: creating ? 'not-allowed' : 'pointer',
-            opacity: creating ? 0.6 : 1
+            padding: '10px 16px',
+            fontSize: '13px',
+            whiteSpace: 'nowrap'
           }}
         >
-          {creating ? 'Creating...' : '+ New Session'}
+          {creating ? 'Creating...' : '+ New'}
         </button>
       </div>
-      <select
-        value={selectedSession || ''}
-        onChange={(e) => setSelectedSession(e.target.value || null)}
-        style={{
-          width: '100%',
-          padding: '10px 12px',
-          background: 'var(--bg-card)',
-          color: 'var(--text-primary)',
-          border: '1px solid var(--border)',
-          borderRadius: '6px',
-          fontSize: '14px',
-          cursor: 'pointer',
-          outline: 'none'
-        }}
-      >
-        <option value="">
-          {'\uD83D\uDD34'} Live Data
-        </option>
-        {activeSessions.map(session => {
-          const id = typeof session === 'string' ? session : session.id || session.session_id
-          const label = typeof session === 'string' ? session : session.label || session.name || id
-          return (
-            <option key={id} value={id}>
-              {id} — {label}
-            </option>
-          )
-        })}
-      </select>
     </div>
   )
 }
