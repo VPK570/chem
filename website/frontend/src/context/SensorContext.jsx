@@ -95,11 +95,15 @@ export function SensorProvider({ children }) {
     } else if (lastMessage.type === 'status') {
       setEsp32Status(lastMessage.esp32_status || lastMessage.status || 'unknown')
     } else if (lastMessage.type === 'analysis_result') {
-      // NEW: Handle analysis results from test mode
+      // Handle analysis results from test mode (includes errors like insufficient_data)
+      const classification = lastMessage.classification
+      const normalizedClass = classification?.toLowerCase() || 'unknown'
+      
       setAnalysisResult({
         session_id: lastMessage.session_id,
-        classification: lastMessage.classification,
+        classification: normalizedClass,
         details: lastMessage.details,
+        message: lastMessage.message || null,
         timestamp: Date.now()
       })
     } else if (lastMessage.type === 'history') {

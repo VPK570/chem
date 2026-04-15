@@ -240,6 +240,29 @@ async def collection_complete(request: CollectionCompleteRequest):
             classification="error"
         )
     
+    # Validate we have enough readings for ML service (minimum 50 required)
+    if len(readings) < 50:
+        await log_to_db("WARNING", "esp32", f"Insufficient readings: {len(readings)} (need 50+)")
+        
+        # Broadcast error result to all connected clients
+        await manager.broadcast({
+            "type": "analysis_result",
+            "session_id": session_id,
+            "classification": "insufficient_data",
+            "details": {
+                "error": f"Insufficient readings: {len(readings)} (need 50+)",
+                "readings_count": len(readings),
+                "required": 50
+            },
+            "message": f"Need at least 50 readings for analysis. Collected: {len(readings)}"
+        })
+        
+        return CollectionCompleteResponse(
+            status="error",
+            message=f"Insufficient readings: {len(readings)} (need 50+)",
+            classification="insufficient_data"
+        )
+    
     await log_to_db("INFO", "esp32", f"Running prediction on {len(readings)} readings")
     
     # Convert to format expected by ML service
@@ -273,7 +296,7 @@ async def collection_complete(request: CollectionCompleteRequest):
                 await manager.broadcast({
                     "type": "analysis_result",
                     "session_id": session_id,
-                    "classification": classification,
+                    "classification": classification.lower() if classification else "unknown",
                     "details": result
                 })
                 
@@ -286,6 +309,16 @@ async def collection_complete(request: CollectionCompleteRequest):
                 )
             else:
                 await log_to_db("ERROR", "esp32", f"ML service error: {response.status_code}")
+                
+                # Broadcast error to frontend
+                await manager.broadcast({
+                    "type": "analysis_result",
+                    "session_id": session_id,
+                    "classification": "error",
+                    "details": { "error": f"ML service error: {response.status_code}" },
+                    "message": f"ML service returned status {response.status_code}"
+                })
+                
                 return CollectionCompleteResponse(
                     status="error",
                     message=f"ML service error: {response.status_code}",
@@ -293,6 +326,16 @@ async def collection_complete(request: CollectionCompleteRequest):
                 )
     except httpx.ConnectError:
         await log_to_db("ERROR", "esp32", "Cannot connect to ML service")
+        
+        # Broadcast error to frontend
+        await manager.broadcast({
+            "type": "analysis_result",
+            "session_id": session_id,
+            "classification": "unavailable",
+            "details": { "error": "ML service unavailable" },
+            "message": "Could not connect to ML service"
+        })
+        
         return CollectionCompleteResponse(
             status="error",
             message="ML service unavailable",
@@ -300,6 +343,16 @@ async def collection_complete(request: CollectionCompleteRequest):
         )
     except Exception as e:
         await log_to_db("ERROR", "esp32", f"Analysis error: {str(e)}")
+        
+        # Broadcast error to frontend
+        await manager.broadcast({
+            "type": "analysis_result",
+            "session_id": session_id,
+            "classification": "error",
+            "details": { "error": str(e) },
+            "message": f"Analysis failed: {str(e)}"
+        })
+        
         return CollectionCompleteResponse(
             status="error",
             message=str(e),

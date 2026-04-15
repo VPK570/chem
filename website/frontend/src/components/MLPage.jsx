@@ -303,58 +303,115 @@ export default function MLPage() {
       {analysisResult && (
         <div className="glass-card" style={{ 
           padding: '20px',
-          border: '1px solid rgba(52, 211, 153, 0.3)',
-          background: 'rgba(52, 211, 153, 0.05)'
+          border: `1px solid ${
+            analysisResult.classification === 'normal' ? 'rgba(52, 211, 153, 0.3)' :
+            analysisResult.classification === 'insufficient_data' ? 'rgba(251, 191, 36, 0.3)' :
+            analysisResult.classification === 'abnormal' ? 'rgba(248, 113, 113, 0.3)' :
+            'rgba(100, 116, 139, 0.3)'
+          }`,
+          background: analysisResult.classification === 'normal' ? 'rgba(52, 211, 153, 0.05)' :
+                     analysisResult.classification === 'insufficient_data' ? 'rgba(251, 191, 36, 0.05)' :
+                     analysisResult.classification === 'abnormal' ? 'rgba(248, 113, 113, 0.05)' :
+                     'rgba(100, 116, 139, 0.05)'
         }}>
-          <h3 className="label" style={{ marginBottom: '16px', color: 'var(--emerald)' }}>
-            ◆ Latest Analysis Result
+          <h3 className="label" style={{ 
+            marginBottom: '16px', 
+            color: analysisResult.classification === 'normal' ? 'var(--emerald)' :
+                   analysisResult.classification === 'insufficient_data' ? 'var(--amber)' :
+                   analysisResult.classification === 'abnormal' ? 'var(--coral)' :
+                   'var(--slate-400)'
+          }}>
+            {analysisResult.classification === 'insufficient_data' ? '⚠ Insufficient Data' :
+             analysisResult.classification === 'normal' ? '◆ Analysis Result' :
+             analysisResult.classification === 'abnormal' ? '✷ Abnormal Detected' :
+             '◆ Latest Analysis Result'}
           </h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: 'var(--slate-500)' }}>Classification</span>
-              <span style={{ 
-                fontSize: '18px', 
-                fontWeight: 700, 
-                color: analysisResult.classification === 'Normal' ? 'var(--emerald)' : 'var(--coral)'
+          
+          {/* Error message for insufficient_data */}
+          {analysisResult.classification === 'insufficient_data' && (
+            <div style={{ 
+              marginBottom: '16px',
+              padding: '12px',
+              background: 'rgba(251, 191, 36, 0.1)',
+              borderRadius: '8px'
+            }}>
+              <div style={{ 
+                fontSize: '16px', 
+                fontWeight: 600, 
+                color: 'var(--amber)',
+                marginBottom: '8px'
               }}>
-                {analysisResult.classification?.toUpperCase() || 'UNKNOWN'}
-              </span>
+                NEEDS MORE DATA
+              </div>
+              <div style={{ 
+                fontSize: '13px', 
+                color: 'var(--slate-400)',
+                fontFamily: "'JetBrains Mono', monospace"
+              }}>
+                {analysisResult.message || 'Need at least 50 readings for analysis'}
+              </div>
+              {analysisResult.details?.readings_count && (
+                <div style={{ 
+                  marginTop: '8px',
+                  fontSize: '12px', 
+                  color: 'var(--amber)',
+                  fontFamily: "'JetBrains Mono', monospace"
+                }}>
+                  Collected: {analysisResult.details.readings_count} · Required: {analysisResult.details.required || 50}+
+                </div>
+              )}
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--slate-500)' }}>Session</span>
-              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px' }}>
-                {analysisResult.session_id}
-              </span>
+          )}
+          
+          {/* Normal results display */}
+          {analysisResult.classification !== 'insufficient_data' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: 'var(--slate-500)' }}>Classification</span>
+                <span style={{ 
+                  fontSize: '18px', 
+                  fontWeight: 700, 
+                  color: analysisResult.classification === 'normal' ? 'var(--emerald)' : 'var(--coral)'
+                }}>
+                  {analysisResult.classification?.toUpperCase() || 'UNKNOWN'}
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--slate-500)' }}>Session</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px' }}>
+                  {analysisResult.session_id}
+                </span>
+              </div>
+              {analysisResult.details && (
+                <>
+                  {analysisResult.details.lof_score !== undefined && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ color: 'var(--slate-500)' }}>LOF Score</span>
+                      <span style={{ fontFamily: "'JetBrains Mono', monospace", color: 'var(--cyan)' }}>
+                        {analysisResult.details.lof_score?.toFixed(4)}
+                      </span>
+                    </div>
+                  )}
+                  {analysisResult.details.lof_decision && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ color: 'var(--slate-500)' }}>LOF Decision</span>
+                      <span style={{ color: analysisResult.details.lof_decision === 'Normal' ? 'var(--emerald)' : 'var(--coral)' }}>
+                        {analysisResult.details.lof_decision}
+                      </span>
+                    </div>
+                  )}
+                  {analysisResult.details.ocsvm_score !== undefined && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ color: 'var(--slate-500)' }}>OC-SVM Score</span>
+                      <span style={{ fontFamily: "'JetBrains Mono', monospace", color: 'var(--cyan)' }}>
+                        {analysisResult.details.ocsvm_score?.toFixed(4)}
+                      </span>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
-            {analysisResult.details && (
-              <>
-                {analysisResult.details.lof_score !== undefined && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--slate-500)' }}>LOF Score</span>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", color: 'var(--cyan)' }}>
-                      {analysisResult.details.lof_score?.toFixed(4)}
-                    </span>
-                  </div>
-                )}
-                {analysisResult.details.lof_decision && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--slate-500)' }}>LOF Decision</span>
-                    <span style={{ color: analysisResult.details.lof_decision === 'Normal' ? 'var(--emerald)' : 'var(--coral)' }}>
-                      {analysisResult.details.lof_decision}
-                    </span>
-                  </div>
-                )}
-                {analysisResult.details.ocsvm_score !== undefined && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--slate-500)' }}>OC-SVM Score</span>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", color: 'var(--cyan)' }}>
-                      {analysisResult.details.ocsvm_score?.toFixed(4)}
-                    </span>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+          )}
         </div>
       )}
 

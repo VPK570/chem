@@ -233,6 +233,21 @@ body {
   50% { transform: translateY(-4px); }
 }
 
+@keyframes resultAppear {
+  0% { 
+    opacity: 0; 
+    transform: scale(0.95) translateY(10px); 
+  }
+  50% { 
+    opacity: 0.8; 
+    transform: scale(1.02) translateY(-2px); 
+  }
+  100% { 
+    opacity: 1; 
+    transform: scale(1) translateY(0); 
+  }
+}
+
 .spinner {
   width: 16px;
   height: 16px;

@@ -41,8 +41,66 @@ export default function ControlPanel() {
       if (progressInterval.current) {
         clearInterval(progressInterval.current)
       }
+      
+      // Play notification sound on result
+      playNotificationSound(analysisResult.classification)
+      
+      // Scroll to results
+      setTimeout(() => {
+        const resultEl = document.getElementById('analysis-result-container')
+        if (resultEl) {
+          resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
+      }, 300)
     }
   }, [analysisResult])
+  
+  // Notification sound function
+  function playNotificationSound(classification) {
+    try {
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)()
+      
+      // Create different tones based on result type
+      const isSuccess = classification === 'normal'
+      const isWarning = classification === 'insufficient_data'
+      const isError = classification === 'abnormal' || classification === 'error' || classification === 'unavailable'
+      
+      const oscillator = audioContext.createOscillator()
+      const gainNode = audioContext.createGain()
+      
+      oscillator.connect(gainNode)
+      gainNode.connect(audioContext.destination)
+      
+      if (isSuccess) {
+        // Happy ascending tone for normal
+        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime) // C5
+        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1) // E5
+        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2) // G5
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime)
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4)
+        oscillator.start(audioContext.currentTime)
+        oscillator.stop(audioContext.currentTime + 0.4)
+      } else if (isWarning) {
+        // Two-tone warning for insufficient data
+        oscillator.frequency.setValueAtTime(440, audioContext.currentTime) // A4
+        oscillator.frequency.setValueAtTime(330, audioContext.currentTime + 0.15) // E4
+        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime)
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3)
+        oscillator.start(audioContext.currentTime)
+        oscillator.stop(audioContext.currentTime + 0.3)
+      } else if (isError) {
+        // Descending tone for errors
+        oscillator.frequency.setValueAtTime(440, audioContext.currentTime) // A4
+        oscillator.frequency.setValueAtTime(220, audioContext.currentTime + 0.2) // A3
+        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime)
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4)
+        oscillator.start(audioContext.currentTime)
+        oscillator.stop(audioContext.currentTime + 0.4)
+      }
+    } catch (e) {
+      console.log('Audio notification not supported')
+    }
+  }
 
   async function loadStatus() {
     try {
@@ -195,6 +253,80 @@ export default function ControlPanel() {
           </button>
         </div>
       </div>
+      
+      {/* Demo Mode Button */}
+      {!isCollecting && !isDisabled && (
+        <div style={{ marginBottom: '18px' }}>
+          <button
+            onClick={async () => {
+              setMode('test')
+              setDuration(30)
+              setLoading(true)
+              setError(null)
+              setResult(null)
+              
+              try {
+                const response = await startCollection({
+                  mode: 'test',
+                  duration: 30,
+                  dilution_pct: 0,
+                  concentration_pct: 100,
+                  label: 'Demo mode - quick analysis'
+                })
+                
+                if (response.status === 'started') {
+                  setIsCollecting(true)
+                  setProgress(0)
+                  
+                  progressInterval.current = setInterval(() => {
+                    setProgress(prev => {
+                      if (prev >= 30) {
+                        clearInterval(progressInterval.current)
+                        return 30
+                      }
+                      return prev + 1
+                    })
+                  }, 1000)
+                }
+              } catch (err) {
+                setError(err.message || 'Failed to start demo')
+              } finally {
+                setLoading(false)
+              }
+            }}
+            style={{
+              width: '100%',
+              padding: '16px',
+              background: 'linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(251, 191, 36, 0.2))',
+              color: 'var(--cyan)',
+              border: '2px solid var(--cyan)',
+              borderRadius: '12px',
+              cursor: 'pointer',
+              fontFamily: "'DM Sans', sans-serif",
+              fontWeight: 600,
+              fontSize: '16px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '10px',
+              transition: 'all 0.2s ease',
+              boxShadow: '0 0 20px rgba(34, 211, 238, 0.2)'
+            }}
+          >
+            <span style={{ fontSize: '20px' }}>▶</span>
+            Quick Demo (30s)
+          </button>
+          <p style={{ 
+            fontSize: '11px', 
+            color: 'var(--slate-500)', 
+            marginTop: '8px', 
+            textAlign: 'center',
+            fontFamily: "'DM Sans', sans-serif"
+          }}>
+            One-click demo with 30s collection + auto-analysis
+          </p>
+        </div>
+      )}
 
       {/* Duration Slider */}
       <div style={{ marginBottom: '18px' }}>
@@ -337,16 +469,39 @@ export default function ControlPanel() {
 
         {/* Analysis Result Display */}
         {result && (
-          <div style={{
+          <div id="analysis-result-container" style={{
             marginTop: '14px',
-            padding: '16px',
-            background: 'rgba(52, 211, 153, 0.1)',
-            borderRadius: '10px',
-            border: '1px solid rgba(52, 211, 153, 0.3)'
+            padding: '20px',
+            borderRadius: '12px',
+            border: `2px solid ${
+              result.classification === 'normal' ? 'rgba(52, 211, 153, 0.5)' :
+              result.classification === 'insufficient_data' ? 'rgba(251, 191, 36, 0.5)' :
+              result.classification === 'abnormal' ? 'rgba(248, 113, 113, 0.5)' :
+              'rgba(100, 116, 139, 0.3)'
+            }`,
+            background: result.classification === 'normal' ? 'rgba(52, 211, 153, 0.15)' :
+                       result.classification === 'insufficient_data' ? 'rgba(251, 191, 36, 0.15)' :
+                       result.classification === 'abnormal' ? 'rgba(248, 113, 113, 0.15)' :
+                       'rgba(100, 116, 139, 0.1)',
+            boxShadow: result.classification === 'normal' ? '0 0 30px rgba(52, 211, 153, 0.3)' :
+                       result.classification === 'insufficient_data' ? '0 0 30px rgba(251, 191, 36, 0.3)' :
+                       result.classification === 'abnormal' ? '0 0 30px rgba(248, 113, 113, 0.3)' :
+                       'none',
+            animation: 'resultAppear 0.5s ease-out'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-              <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--emerald)' }}>
-                ◆ Analysis Result
+              <span style={{ 
+                fontSize: '14px', 
+                fontWeight: 600, 
+                color: result.classification === 'normal' ? 'var(--emerald)' :
+                       result.classification === 'insufficient_data' ? 'var(--amber)' :
+                       result.classification === 'abnormal' ? 'var(--coral)' :
+                       'var(--slate-400)'
+              }}>
+                {result.classification === 'insufficient_data' ? '⚠ Insufficient Data' : 
+                 result.classification === 'normal' ? '◆ Analysis Result' :
+                 result.classification === 'abnormal' ? '✷ Abnormal Detected' :
+                 '◆ Result'}
               </span>
               <button
                 onClick={() => { setResult(null); setAnalysisResult(null) }}
@@ -361,12 +516,39 @@ export default function ControlPanel() {
                 ×
               </button>
             </div>
-            <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--cyan)', marginBottom: '6px' }}>
-              {result.classification?.toUpperCase() || 'UNKNOWN'}
+            <div style={{ 
+              fontSize: '20px', 
+              fontWeight: 700, 
+              color: result.classification === 'normal' ? 'var(--emerald)' :
+                     result.classification === 'insufficient_data' ? 'var(--amber)' :
+                     result.classification === 'abnormal' ? 'var(--coral)' :
+                     'var(--slate-400)',
+              marginBottom: '6px'
+            }}>
+              {result.classification === 'insufficient_data' ? 'NEEDS MORE DATA' : 
+               result.classification?.toUpperCase() || 'UNKNOWN'}
             </div>
-            {result.details && (
+            {result.message && (
+              <div style={{ fontSize: '12px', color: 'var(--slate-400)', fontFamily: "'JetBrains Mono', monospace" }}>
+                {result.message}
+              </div>
+            )}
+            {result.details && !result.message && (
               <div style={{ fontSize: '12px', color: 'var(--slate-400)', fontFamily: "'JetBrains Mono', monospace" }}>
                 Session: {result.session_id?.slice(0, 12)}...
+              </div>
+            )}
+            {result.classification === 'insufficient_data' && result.details?.readings_count && (
+              <div style={{ 
+                marginTop: '8px', 
+                padding: '8px', 
+                background: 'rgba(251, 191, 36, 0.1)', 
+                borderRadius: '6px',
+                fontSize: '11px',
+                color: 'var(--amber)',
+                fontFamily: "'JetBrains Mono', monospace"
+              }}>
+                Collected: {result.details.readings_count} readings · Required: {result.details.required || 50}+
               </div>
             )}
           </div>
