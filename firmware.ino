@@ -24,22 +24,23 @@
 #include <WiFi.h>
 
 // ── Simulation toggle ────────────────────────────────────────
-#define SIMULATE_SENSORS 0  // 1 = fake data, 0 = real hardware
+#define SIMULATE_SENSORS 0 // 1 = fake data, 0 = real hardware
 
 // ── Wi-Fi credentials ──────────────────────────────────────────
 const char *WIFI_SSID = "Krishna's A16";
 const char *WIFI_PASSWORD = "Anme1907";
 
 // ── Backend server ─────────────────────────────────────────────
-const char *SERVER_HOST = "http://10.29.95.139:8000";
+const char *SERVER_HOST = "http://10.229.172.22:8000";
 const char *ENDPOINT_SESSIONS = "/api/sessions";
 const char *ENDPOINT_READINGS = "/api/readings";
 const char *ENDPOINT_CONTROL = "/api/control/status";
-const char *ENDPOINT_READY = "/api/esp/ready";  // NEW: boot ready signal
-const char *ENDPOINT_COMPLETE = "/api/esp/complete";  // Collection complete signal
+const char *ENDPOINT_READY = "/api/esp/ready"; // NEW: boot ready signal
+const char *ENDPOINT_COMPLETE =
+    "/api/esp/complete"; // Collection complete signal
 
 // ── Hardware pins ──────────────────────────────────────────────
-#define DHT_PIN 4           // GPIO4 — DHT22 data line
+#define DHT_PIN 4 // GPIO4 — DHT22 data line
 #define DHT_TYPE DHT22
 #define CONDUCTIVITY_PIN 34 // GPIO34 — analog input (ADC1)
 #define STATUS_LED_PIN 2    // GPIO2 — built-in LED
@@ -48,10 +49,10 @@ const char *ENDPOINT_COMPLETE = "/api/esp/complete";  // Collection complete sig
 #define SAMPLE_RATE_HZ 10                          // raw samples per second
 #define SAMPLE_INTERVAL_MS (1000 / SAMPLE_RATE_HZ) // 100 ms
 #define FILTER_WINDOW 10      // samples per averaged output
-#define SEND_INTERVAL_MS 1000  // transmit every 1 s
+#define SEND_INTERVAL_MS 1000 // transmit every 1 s
 
 // ── Buffer configuration for controlled collection ───────────
-#define MAX_BUFFER_SIZE 60   // Store up to 60 readings
+#define MAX_BUFFER_SIZE 60 // Store up to 60 readings
 
 // ── Exponential backoff ───────────────────────────────────────
 #define BACKOFF_INITIAL_MS 1000
@@ -81,7 +82,7 @@ enum CommandType {
 ControlMode currentMode = MODE_IDLE;
 CommandType pendingCommand = CMD_NONE;
 String currentLabel = "";
-int targetDuration = 60;      // seconds
+int targetDuration = 60; // seconds
 int collectStartTime = 0;
 
 // ── Reading buffer for controlled collection ─────────────────
@@ -115,7 +116,8 @@ struct MovingAvg {
   }
 
   float value() const {
-    if (count == 0) return 0.0f;
+    if (count == 0)
+      return 0.0f;
     float sum = 0.0f;
     for (uint8_t i = 0; i < count; i++)
       sum += buf[i];
@@ -123,7 +125,7 @@ struct MovingAvg {
   }
 
   bool ready() const { return count == FILTER_WINDOW; }
-  
+
   void reset() {
     idx = 0;
     count = 0;
@@ -145,12 +147,12 @@ bool sessionActive = false;
 unsigned long lastSampleTime = 0;
 unsigned long lastSendTime = 0;
 unsigned long lastCommandPollTime = 0;
-unsigned long lastReadyTime = 0;  // Heartbeat for READY signal
+unsigned long lastReadyTime = 0; // Heartbeat for READY signal
 unsigned long backoffMs = BACKOFF_INITIAL_MS;
 bool ledState = false;
 
 // ── Command polling interval ─────────────────────────────────
-#define COMMAND_POLL_INTERVAL_MS 2000  // Poll every 2 seconds
+#define COMMAND_POLL_INTERVAL_MS 2000 // Poll every 2 seconds
 
 // ── LED helpers ──────────────────────────────────────────────
 void ledSolid(bool on) { digitalWrite(STATUS_LED_PIN, on ? HIGH : LOW); }
@@ -164,8 +166,8 @@ void ledBlink(unsigned long intervalMs = 80) {
   }
 }
 
-void ledFastBlink() { ledBlink(30); }   // Fast blink = collecting
-void ledSlowBlink() { ledBlink(500); }  // Slow blink = waiting for command
+void ledFastBlink() { ledBlink(30); }  // Fast blink = collecting
+void ledSlowBlink() { ledBlink(500); } // Slow blink = waiting for command
 
 // ── Serial log helper ─────────────────────────────────────────
 void log(const char *tag, const String &msg) {
@@ -175,12 +177,15 @@ void log(const char *tag, const String &msg) {
 // ── Median filter for TDS sensor ────────────────────────────────
 int getMedianNum(int bArray[], int iFilterLen) {
   int bTab[iFilterLen];
-  for (byte i = 0; i < iFilterLen; i++) bTab[i] = bArray[i];
+  for (byte i = 0; i < iFilterLen; i++)
+    bTab[i] = bArray[i];
   int i, j, bTemp;
   for (j = 0; j < iFilterLen - 1; j++) {
     for (i = 0; i < iFilterLen - j - 1; i++) {
       if (bTab[i] > bTab[i + 1]) {
-        bTemp = bTab[i]; bTab[i] = bTab[i + 1]; bTab[i + 1] = bTemp;
+        bTemp = bTab[i];
+        bTab[i] = bTab[i + 1];
+        bTab[i + 1] = bTemp;
       }
     }
   }
@@ -215,16 +220,20 @@ RawReading readSensors() {
 #if SIMULATE_SENSORS
   float t = millis() / 1000.0f;
   // Simulated data with dilution effect
-  float baseCond = 1.8f;  // ~1800 uS/cm for pure syrup
-  r.conductivity = baseCond + 0.3f * sinf(t * 0.3f) + ((float)random(-50, 50) / 1000.0f);
-  r.temperature = 28.0f + 3.0f * sinf(t * 0.1f) + ((float)random(-20, 20) / 100.0f);
-  r.humidity = 65.0f + 10.0f * sinf(t * 0.15f) + ((float)random(-50, 50) / 100.0f);
+  float baseCond = 1.8f; // ~1800 uS/cm for pure syrup
+  r.conductivity =
+      baseCond + 0.3f * sinf(t * 0.3f) + ((float)random(-50, 50) / 1000.0f);
+  r.temperature =
+      28.0f + 3.0f * sinf(t * 0.1f) + ((float)random(-20, 20) / 100.0f);
+  r.humidity =
+      65.0f + 10.0f * sinf(t * 0.15f) + ((float)random(-50, 50) / 100.0f);
   r.valid = true;
 
 #else
   analogBuffer[analogBufferIndex++] = analogRead(CONDUCTIVITY_PIN);
-  if (analogBufferIndex >= SCOUNT) analogBufferIndex = 0;
-  
+  if (analogBufferIndex >= SCOUNT)
+    analogBufferIndex = 0;
+
   float averageVoltage = getMedianNum(analogBuffer, SCOUNT) * 3.3 / 4095.0;
 
   float h = dht.readHumidity();
@@ -242,9 +251,10 @@ RawReading readSensors() {
   float compensationCoefficient = 1.0 + 0.02 * (c - 25.0);
   float compensationVoltage = averageVoltage / compensationCoefficient;
 
-  float ecValue = (133.42 * compensationVoltage * compensationVoltage * compensationVoltage
-                 - 255.86 * compensationVoltage * compensationVoltage
-                 + 857.39 * compensationVoltage);
+  float ecValue = (133.42 * compensationVoltage * compensationVoltage *
+                       compensationVoltage -
+                   255.86 * compensationVoltage * compensationVoltage +
+                   857.39 * compensationVoltage);
 
   r.conductivity = ecValue / 1000.0;
   r.valid = true;
@@ -413,17 +423,15 @@ void bufferReading(float cond, float temp, float hum) {
 // ── Flush buffered readings to server ────────────────────────
 void flushBufferToServer() {
   log("BUFFER", "Flushing " + String(bufferCount) + " readings to server");
-  
+
   for (int i = 0; i < bufferCount; i++) {
-    int idx = (bufferWriteIndex - bufferCount + i + MAX_BUFFER_SIZE) % MAX_BUFFER_SIZE;
-    sendReading(
-      readingBuffer[idx].conductivity,
-      readingBuffer[idx].temperature,
-      readingBuffer[idx].humidity
-    );
-    delay(50);  // Small delay between sends
+    int idx = (bufferWriteIndex - bufferCount + i + MAX_BUFFER_SIZE) %
+              MAX_BUFFER_SIZE;
+    sendReading(readingBuffer[idx].conductivity, readingBuffer[idx].temperature,
+                readingBuffer[idx].humidity);
+    delay(50); // Small delay between sends
   }
-  
+
   log("BUFFER", "Flush complete");
 }
 
@@ -437,26 +445,26 @@ void clearBuffer() {
 void checkForCommands() {
   String response;
   int code = httpGet(ENDPOINT_CONTROL, response);
-  
+
   if (code == 200 && response.length() > 0) {
     StaticJsonDocument<512> doc;
     DeserializationError err = deserializeJson(doc, response);
-    
+
     if (!err && doc.containsKey("command")) {
       String cmd = doc["command"].as<String>();
-      
+
       if (cmd == "start_training") {
         pendingCommand = CMD_START_TRAINING;
         targetDuration = doc["duration"] | 60;
         currentLabel = doc["label"] | "training";
         log("CMD", "Received START_TRAINING: " + currentLabel);
-        
+
       } else if (cmd == "start_test") {
         pendingCommand = CMD_START_TESTING;
         targetDuration = doc["duration"] | 60;
         currentLabel = "";
         log("CMD", "Received START_TEST");
-        
+
       } else if (cmd == "stop") {
         pendingCommand = CMD_STOP;
         log("CMD", "Received STOP");
@@ -468,37 +476,38 @@ void checkForCommands() {
 // ── Process pending command ───────────────────────────────────
 void processCommand() {
   switch (pendingCommand) {
-    case CMD_START_TRAINING:
-      currentMode = MODE_TRAINING;
-      collectStartTime = millis();
-      clearBuffer();
-      log("MODE", "Entering TRAINING mode");
-      break;
-      
-    case CMD_START_TESTING:
-      currentMode = MODE_TESTING;
-      collectStartTime = millis();
-      clearBuffer();
-      log("MODE", "Entering TESTING mode");
-      break;
-      
-    case CMD_STOP:
-      currentMode = MODE_IDLE;
-      clearBuffer();
-      log("MODE", "Returning to IDLE");
-      break;
-      
-    default:
-      break;
+  case CMD_START_TRAINING:
+    currentMode = MODE_TRAINING;
+    collectStartTime = millis();
+    clearBuffer();
+    log("MODE", "Entering TRAINING mode");
+    break;
+
+  case CMD_START_TESTING:
+    currentMode = MODE_TESTING;
+    collectStartTime = millis();
+    clearBuffer();
+    log("MODE", "Entering TESTING mode");
+    break;
+
+  case CMD_STOP:
+    currentMode = MODE_IDLE;
+    clearBuffer();
+    log("MODE", "Returning to IDLE");
+    break;
+
+  default:
+    break;
   }
   pendingCommand = CMD_NONE;
 }
 
 // ── Handle collection mode ───────────────────────────────────
 void handleCollection() {
-  if (currentMode == MODE_COLLECTING || currentMode == MODE_TRAINING || currentMode == MODE_TESTING) {
-    unsigned long elapsed = (millis() - collectStartTime) / 1000;  // seconds
-    
+  if (currentMode == MODE_COLLECTING || currentMode == MODE_TRAINING ||
+      currentMode == MODE_TESTING) {
+    unsigned long elapsed = (millis() - collectStartTime) / 1000; // seconds
+
     // Check if collection complete
     if (elapsed >= targetDuration) {
       // Collection complete
@@ -511,25 +520,25 @@ void handleCollection() {
         log("TESTING", "Collection complete, signaling analysis...");
         signalCollectionComplete(sessionId);
       }
-      
+
       currentMode = MODE_IDLE;
       clearBuffer();
       log("MODE", "Collection complete, returning to IDLE");
       return;
     }
-    
+
     // Check if filter is ready and send data
     if (avgConductivity.ready()) {
       float cond = avgConductivity.value();
       float temp = avgTemperature.value();
       float hum = avgHumidity.value();
-      
+
       // Buffer the reading
       bufferReading(cond, temp, hum);
-      
+
       // Also send to server in real-time
       sendReading(cond, temp, hum);
-      
+
       // Visual feedback
       ledFastBlink();
     }
@@ -584,7 +593,7 @@ void loop() {
   // ── 2b. Send READY heartbeat every 30 seconds in IDLE mode ───
   if (currentMode == MODE_IDLE && now - lastReadyTime >= 30000) {
     lastReadyTime = now;
-    sendReady();  // Refresh "ready" status with server
+    sendReady(); // Refresh "ready" status with server
   }
 
   // ── 3. Sample sensors at 10 Hz ───────────────────────────────
@@ -608,9 +617,9 @@ void loop() {
   // ── 5. LED status ───────────────────────────────────────────
   if (WiFi.status() == WL_CONNECTED) {
     if (currentMode == MODE_IDLE) {
-      ledSlowBlink();  // Slow blink = waiting for command from server
+      ledSlowBlink(); // Slow blink = waiting for command from server
     } else {
-      ledFastBlink();  // Fast blink = actively collecting/sending data
+      ledFastBlink(); // Fast blink = actively collecting/sending data
     }
   }
 }
